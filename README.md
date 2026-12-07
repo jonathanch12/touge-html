@@ -7,7 +7,8 @@ A top-down 2D, cartoon-style time attack racing game for the browser.
 > music, logos or badges.
 
 **Status:** in development. Driving, Lake Haruna time attack and the HUD are playable.
-The online leaderboard, menus, other courses, final art and sound are not built yet.
+The database schema is ready. The online leaderboard, menus, other courses, final art and
+sound are not built yet.
 
 ## Tech stack
 
@@ -16,12 +17,12 @@ The online leaderboard, menus, other courses, final art and sound are not built 
 | Site, menus and API | Next.js (App Router), React, TypeScript, Tailwind CSS |
 | Game rendering | HTML Canvas 2D |
 | Tests, lint, format | Vitest, ESLint, Prettier |
-| Database (planned) | PostgreSQL: local first, then Supabase |
+| Database | PostgreSQL with `pg`: local first, Supabase later |
 | Hosting (planned) | Vercel |
 
 ## Setup and run
 
-Requires Node.js 22 or newer. No database is needed yet.
+Requires Node.js 22.18 or newer. The game runs without a database.
 
 ```bash
 npm install
@@ -36,8 +37,23 @@ npm run dev        # http://localhost:3000
 | `npm run format` | Format code |
 | `npm run build` | Production build |
 
-From Phase 4, copy `.env.example` to `.env.local` and fill in the values.
-Never commit `.env.local`.
+### Database
+
+Needed for database work and its tests. With PostgreSQL running:
+
+1. Create two empty databases, `touge` and `touge_test`
+2. Copy `.env.example` to `.env.local` and fill in the values. Never commit `.env.local`
+3. Run `npm run db:migrate`
+
+| Command | Purpose |
+|---|---|
+| `npm run db:migrate` | Create or update the schema |
+| `npm run db:seed` | Replace the test records (local databases only) |
+| `npm run db:reset -- <course>` | Count one course's records, both directions; add `--yes` to delete them |
+| `npm run db:reset -- --all` | The same for all eight leaderboards |
+
+The course names are `lake-haruna`, `haruna`, `asagiri` and `hazaka`.
+Database tests are skipped when no database is configured.
 
 ## Controls
 
@@ -65,7 +81,8 @@ In development builds, the **Tuning** button changes handling values while drivi
 | `game/` | Game logic and drawing, independent of React |
 | `tracks/` | Track JSON files |
 | `tests/` | Unit tests |
-| `lib/`, `db/` | Server and database code (from Phase 4) |
+| `lib/` | Code shared by the server and scripts |
+| `db/` | Migrations and database scripts |
 
 ### Game loop
 Physics runs at a fixed 60 steps per second. Drawing runs at the screen's refresh rate
@@ -99,12 +116,33 @@ One file serves both directions.
 Progress is measured along the middle of the road, so driving backwards over the line
 earns nothing, and guardrails prevent shortcuts. Section times always add up to the total.
 
-### Database, API and anti-cheat
+### Database
+
+| Table | Contents |
+|---|---|
+| `players` | Name (unique, ignoring capitals), hashed secret key and recovery code, last active time |
+| `records` | One per player, course and direction: section times, total, car, day or night, date |
+| `run_tokens` | One-time token per run, with the track revision |
+| `rate_limits` | Request counts per time window |
+
+The database itself rejects bad names, wrong section counts and totals that do not match
+the sections. A player with a record cannot be deleted. Row level security is on with no
+policies, so only the table owner (the game's server) can read or write.
+
+Schema changes go in a new file in `db/migrations/`. Course, car and direction names are
+listed in `lib/courses.ts` and in the database constraints.
+
+### API and anti-cheat
 Not built yet.
 
 ## CHANGELOG
 
 Newest first.
+
+### 0.5.0 (7 December 2026): Database schema
+- Tables for players, records, run tokens and rate limits, with a migration command
+- Leaderboard reset script and test data for local development
+- Schema tests against a separate test database
 
 ### 0.4.0 (7 December 2026): HUD, minimap and camera
 - Needle speedometer, running and section times, course details, player and car name

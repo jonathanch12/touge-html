@@ -73,7 +73,6 @@ export default function GameApp() {
   const load = () => {
     const { course, direction, car, timeOfDay } = choices;
     const data = TRACKS[course];
-    if (!data) return;
     setSetup({
       track: buildTrack(data, direction),
       hud: {

@@ -11,8 +11,10 @@ import {
   stepsToMs,
 } from "@/game/race/session";
 import { formatTime } from "@/game/render/format";
-import { buildTrack, pointAt, project, type Direction } from "@/game/track/track";
-import { LAKE_HARUNA, TEST_LOOP } from "@/tracks";
+import { buildTrack, pointAt, project } from "@/game/track/track";
+import { COURSES, DIRECTIONS, SECTION_COUNTS } from "@/lib/courses";
+import { courseRules } from "@/lib/server/course-rules";
+import { LAKE_HARUNA, TEST_LOOP, TRACKS } from "@/tracks";
 import { drive } from "./helpers";
 
 const gas = { ...NO_INPUT, throttle: true };
@@ -40,24 +42,31 @@ describe("timing", () => {
     expect(formatTime(5007)).toBe("0:05.007");
   });
 
-  it.each<Direction>(["forward", "reverse"])(
-    "completes two laps of Lake Haruna (%s)",
-    (direction) => {
-      const session = createSession(buildTrack(LAKE_HARUNA, direction));
-      const { hits, topSpeed } = drive(session);
-      const result = getResult(session)!;
-      console.log(
-        direction,
-        formatTime(result.totalMs),
-        result.sectionMs.map(formatTime),
-        `hits ${hits}, top ${Math.round(topSpeed * 3.6)} km/h, lap ${Math.round(session.track.length)} m`,
-      );
-      expect(result.sectionMs).toHaveLength(2);
-      expect(result.sectionMs[0] + result.sectionMs[1]).toBe(result.totalMs);
-      expect(result.totalMs).toBeGreaterThan(60_000);
-      expect(result.totalMs).toBeLessThan(150_000);
-    },
+  const runs = COURSES.flatMap((course) =>
+    DIRECTIONS.map((direction) => [course, direction] as const),
   );
+
+  it.each(runs)("can be completed: %s %s", (course, direction) => {
+    const session = createSession(buildTrack(TRACKS[course], direction));
+    const { hits, topSpeed } = drive(session);
+    const result = getResult(session)!;
+    console.log(
+      course,
+      direction,
+      formatTime(result.totalMs),
+      result.sectionMs.map(formatTime),
+      `hits ${hits}, top ${Math.round(topSpeed * 3.6)} km/h, minimum`,
+      courseRules(course, direction).minimumSectionMs.map(formatTime),
+    );
+    expect(result.sectionMs).toHaveLength(SECTION_COUNTS[course]);
+    expect(result.sectionMs.reduce((sum, ms) => sum + ms)).toBe(result.totalMs);
+    // the target is one to two minutes
+    expect(result.totalMs).toBeGreaterThan(60_000);
+    expect(result.totalMs).toBeLessThan(150_000);
+    courseRules(course, direction).minimumSectionMs.forEach((minimum, i) => {
+      expect(result.sectionMs[i]).toBeGreaterThan(minimum);
+    });
+  });
 
   it("gives no credit for driving the wrong way over the line", () => {
     const session = createSession(buildTrack(TEST_LOOP, "forward"));

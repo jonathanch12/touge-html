@@ -97,7 +97,7 @@ export async function submitRun(
   board: Board,
   run: Submission,
 ): Promise<SubmissionResult> {
-  const rules = courseRules(board.course);
+  const rules = courseRules(board.course, board.direction);
 
   const result = await transaction(async (client) => {
     await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [
@@ -151,7 +151,7 @@ async function useToken(
 
   const sum = run.sectionTimesMs.reduce((total, time) => total + time, 0);
   if (sum !== run.totalMs) return "section_sum";
-  if (run.sectionTimesMs.some((time) => time < rules.minimumSectionMs)) {
+  if (run.sectionTimesMs.some((time, i) => time < rules.minimumSectionMs[i])) {
     return "below_minimum";
   }
   if (run.totalMs > token.elapsed_ms) return "elapsed_time";

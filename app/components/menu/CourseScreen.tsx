@@ -14,7 +14,7 @@ export default function CourseScreen(props: {
 }) {
   const { course, direction, timeOfDay, camera } = props.choices;
   const track = TRACKS[course];
-  const best = track && props.storage.loadBest(course, direction, track.revision);
+  const best = props.storage.loadBest(course, direction, track.revision);
 
   return (
     <Screen title="Choose your course">
@@ -24,17 +24,13 @@ export default function CourseScreen(props: {
           <button
             key={id}
             aria-pressed={course === id}
-            disabled={!TRACKS[id]}
-            className={`flex justify-between gap-4 rounded-xl border-4 px-4 py-2 font-bold disabled:opacity-50 ${
+            className={`flex justify-between gap-4 rounded-xl border-4 px-4 py-2 font-bold ${
               course === id ? "border-yellow-400 bg-slate-800" : "border-slate-700"
             }`}
             onClick={() => props.onChange({ course: id })}
           >
             <span>{COURSE_INFO[id].name}</span>
-            <span className="text-sm text-slate-300">
-              {COURSE_INFO[id].difficulty}
-              {!TRACKS[id] && " · Coming soon"}
-            </span>
+            <span className="text-sm text-slate-300">{COURSE_INFO[id].difficulty}</span>
           </button>
         ))}
       </fieldset>
@@ -64,7 +60,7 @@ export default function CourseScreen(props: {
       <p className="text-sm text-slate-300">
         Your best: {best ? formatTime(best.totalMs) : "none yet"}
       </p>
-      <button className={PRIMARY} disabled={!track} onClick={props.onRace}>
+      <button className={PRIMARY} onClick={props.onRace}>
         Race
       </button>
       <button className={LINK} onClick={props.onBack}>

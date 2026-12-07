@@ -6,9 +6,9 @@ A top-down 2D, cartoon-style time attack racing game for the browser.
 > It is not affiliated with or endorsed by any rights holder, and uses no official art,
 > music, logos or badges.
 
-**Status:** in development. The full flow works for Lake Haruna: menus, time attack,
-results and online leaderboards. The other courses, final art, day and night looks and
-sound are not built yet.
+**Status:** in development. All four courses are playable in both directions, with menus,
+results and online leaderboards. The layouts are first drafts. Final art, day and night
+looks and sound are not built yet.
 
 ## Tech stack
 
@@ -129,6 +129,22 @@ restarts the timer without another speed cut.
 
 One file serves both directions.
 
+| Course | Format | Road length | Test autopilot |
+|---|---|---|---|
+| Lake Haruna | Loop, 2 laps | 1.9 km a lap | 1:42 |
+| Haruna | Point to point | 3.9 km | 1:51 |
+| Asagiri | Point to point | 4.0 km | 1:45 |
+| Hazaka | Point to point | 3.2 km | 1:55 |
+
+### Track editor
+In development, open <http://localhost:3000/editor>. It draws and adjusts roads, places
+the lines, checks the layout and exports the JSON file. It is not served by production
+builds.
+
+To change a course, replace its file in `tracks/`. If it already has records, also raise
+`revision` and run `npm run db:reset -- <course> --yes`. `npm test` checks that every
+layout is usable and can be completed.
+
 ### Timing
 Progress is measured along the middle of the road, so driving backwards over the line
 earns nothing, and guardrails prevent shortcuts. Section times always add up to the total.
@@ -171,17 +187,23 @@ Request and response formats and error codes are in Swagger UI. The description 
 - Errors are JSON with a `code` and `message`; an unreachable database gives `503`
 
 ### Anti-cheat
-- Section times must be positive, add up to the total and be above the course minimum
+- Section times must be positive, add up to the total and be above a minimum for that
+  section: the shortest line through it at top speed, worked out from the track file
 - Each run token works once, for one course and direction and the current track revision
 - A time cannot be longer than the time since its token was issued
 - Name claims, recovery, run starts and submissions are rate limited
 
-This stops casual cheating only. Runs are accepted only for Lake Haruna until the other
-tracks exist (`lib/server/course-rules.ts`).
+This stops casual cheating only. The minimum times reject impossible runs, not merely
+unlikely ones.
 
 ## CHANGELOG
 
 Newest first.
+
+### 0.8.0 (7 December 2026): All courses and track editor
+- First drafts of Haruna, Asagiri and Hazaka, point to point with three sections
+- Track editor for development
+- Minimum valid times worked out from each track
 
 ### 0.7.0 (7 December 2026): Menus and game flow
 - Home menu, name entry with recovery code, car and course select, loading screen

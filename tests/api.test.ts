@@ -293,11 +293,15 @@ describe.skipIf(!url)("API", () => {
       expect(a.body.token).not.toBe(b.body.token);
     });
 
+    it.each(["haruna", "asagiri", "hazaka"])("accepts runs on %s", async (course) => {
+      const cookie = await join("John");
+      expect((await start(cookie, { course, direction: "reverse" })).status).toBe(201);
+    });
+
     it("refuses what it cannot accept", async () => {
       const cookie = await join("John");
       expect((await start("")).code).toBe("not_registered");
       expect((await start(cookie, { course: "akina" })).code).toBe("invalid_request");
-      expect((await start(cookie, { course: "hazaka" })).code).toBe("course_unavailable");
       expect((await start(cookie, { trackRevision: 0 })).code).toBe("track_outdated");
     });
   });
@@ -465,7 +469,7 @@ describe.skipIf(!url)("API", () => {
 
     it.each([
       ["section_sum", { ...run(55_000, 55_000), totalMs: 109_999 }],
-      ["below_minimum", run(33_999, 55_000)],
+      ["below_minimum", run(33_000, 55_000)],
       ["elapsed_time", run(400_000, 400_000)],
     ])("rejects with %s and uses up the token", async (code, times) => {
       const body = { token: await token(cookie), ...times };

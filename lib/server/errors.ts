@@ -4,7 +4,6 @@ export const API_ERRORS = {
   invalid_name: [400, "Names are 1 to 6 letters, numbers or spaces."],
   not_registered: [401, "No player name is registered in this browser."],
   not_found: [404, "No such leaderboard."],
-  course_unavailable: [404, "This course is not available yet."],
   invalid_recovery_code: [404, "That recovery code is not valid."],
   name_taken: [409, "That name is already taken."],
   already_registered: [409, "This browser already has a player name."],

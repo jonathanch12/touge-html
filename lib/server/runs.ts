@@ -11,7 +11,7 @@ export async function startRun(
   trackRevision: number,
 ): Promise<string> {
   // a page left open across a track update would be driving the old layout
-  if (courseRules(course).trackRevision !== trackRevision) {
+  if (courseRules(course, direction).trackRevision !== trackRevision) {
     throw new ApiError("track_outdated");
   }
   await query(

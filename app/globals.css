@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: #101826;
+  color: #f5f7fb;
+  font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+}

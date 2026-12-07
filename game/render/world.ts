@@ -115,6 +115,7 @@ export function drawWorld(
   path: Path2D,
   camera: Camera,
   car: Pose,
+  carColor: string,
   width: number,
   height: number,
 ) {
@@ -151,11 +152,11 @@ export function drawWorld(
     );
   }
 
-  drawCar(ctx, car);
+  drawCar(ctx, car, carColor);
   ctx.restore();
 }
 
-function drawCar(ctx: CanvasRenderingContext2D, car: Pose) {
+function drawCar(ctx: CanvasRenderingContext2D, car: Pose, color: string) {
   ctx.save();
   ctx.translate(car.x, car.y);
   ctx.rotate(car.heading);
@@ -180,7 +181,7 @@ function drawCar(ctx: CanvasRenderingContext2D, car: Pose) {
   for (const x of [-long + 0.4, long - 1.3]) {
     for (const y of [-wide - 0.15, wide - 0.25]) box(x, y, 0.9, 0.4, 0.15, "#1c2230");
   }
-  box(-long, -wide, CAR_LENGTH, CAR_WIDTH, 0.6, "#f4f6fa");
+  box(-long, -wide, CAR_LENGTH, CAR_WIDTH, 0.6, color);
   box(-long + 0.3, -wide + 0.25, 1.4, CAR_WIDTH - 0.5, 0.3, "#2b3040");
   box(0.1, -wide + 0.25, 0.8, CAR_WIDTH - 0.5, 0.2, "#7fd4ff");
   ctx.fillStyle = "#ffd23f";

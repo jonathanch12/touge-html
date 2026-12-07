@@ -37,3 +37,14 @@ export function isOneOf<T extends string>(
 ): input is T {
   return (values as readonly unknown[]).includes(input);
 }
+
+/** Why a typed name cannot be used, or null if it can. */
+export function nameProblem(input: string): string | null {
+  const name = input.trim();
+  if (!name) return "Enter a name.";
+  if (name.length > NAME_MAX_LENGTH) {
+    return `Use at most ${NAME_MAX_LENGTH} characters.`;
+  }
+  if (!normaliseName(name)) return "Use only letters, numbers and spaces.";
+  return null;
+}

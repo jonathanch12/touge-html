@@ -37,6 +37,11 @@ export interface RaceOptions {
   handling: Handling;
   hud: HudInfo;
   cameraMode: CameraMode;
+  carColor: string;
+  /** A countdown has begun: at the start and on every restart. */
+  onRunStart: () => void;
+  /** Called once for each completed run. */
+  onFinish: (result: Result) => void;
   onChange: (state: RaceState) => void;
   onCameraChange: (mode: CameraMode) => void;
 }
@@ -62,7 +67,9 @@ export function createRace(options: RaceOptions) {
     const key = `${session.phase}:${paused}`;
     if (key === announced) return;
     announced = key;
-    options.onChange({ phase: session.phase, paused, result: getResult(session) });
+    const result = getResult(session);
+    options.onChange({ phase: session.phase, paused, result });
+    if (result) options.onFinish(result);
   };
 
   const restart = () => {
@@ -72,6 +79,7 @@ export function createRace(options: RaceOptions) {
     paused = false;
     accumulator = 0;
     announced = "";
+    options.onRunStart();
     announce();
   };
   const setPaused = (value: boolean) => {
@@ -126,7 +134,7 @@ export function createRace(options: RaceOptions) {
       width,
       height,
     );
-    drawWorld(ctx, track, path, camera, pose, width, height);
+    drawWorld(ctx, track, path, camera, pose, options.carColor, width, height);
     drawHud(ctx, session, hud, path, width, height);
   };
 
@@ -153,6 +161,7 @@ export function createRace(options: RaceOptions) {
     frame = requestAnimationFrame(tick);
   };
   frame = requestAnimationFrame(tick);
+  options.onRunStart();
 
   return {
     restart,

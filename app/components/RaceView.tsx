@@ -4,24 +4,53 @@ import { useEffect, useRef, useState } from "react";
 import { DEFAULT_HANDLING } from "@/game/core/handling";
 import { tuning } from "@/game/core/tuning";
 import { createRace, type Race, type RaceState } from "@/game/engine";
-import { formatTime } from "@/game/render/format";
+import type { Result } from "@/game/race/session";
 import type { HudInfo } from "@/game/render/hud";
 import type { CameraMode } from "@/game/render/world";
 import type { Track } from "@/game/track/track";
+import { api } from "@/lib/client/api";
+import type { IdentityStore } from "@/lib/client/identity";
+import { saveRun, startTicket, type SaveStatus, type Ticket } from "@/lib/client/run";
+import type { Best, GameStorage } from "@/lib/client/storage";
+import type { CarId, CourseId, DirectionId, TimeOfDay } from "@/lib/courses";
+import ResultsPanel from "./ResultsPanel";
 import TuningPanel from "./TuningPanel";
+import { Overlay, PRIMARY } from "./ui";
 
 const DEVELOPMENT = process.env.NODE_ENV !== "production";
 
-interface Props {
+/** Everything about a race that stays the same from one retry to the next. */
+export interface RaceSetup {
   track: Track;
   hud: HudInfo;
+  carColor: string;
+  course: CourseId;
+  direction: DirectionId;
+  car: CarId;
+  timeOfDay: TimeOfDay;
+}
+
+interface Props {
+  setup: RaceSetup;
+  identity: IdentityStore;
+  storage: GameStorage;
   cameraMode: CameraMode;
   onCameraChange: (mode: CameraMode) => void;
-  onQuit: () => void;
+  onChangeCourse: () => void;
+  onMainMenu: () => void;
+  onChooseName: () => void;
+  /** Shown over the results, never during a run. */
+  afterRace: React.ReactNode;
+}
+
+interface Finish {
+  result: Result;
+  previousBest: Best | null;
+  save: SaveStatus;
 }
 
 export default function RaceView(props: Props) {
-  const { track, hud, cameraMode, onCameraChange, onQuit } = props;
+  const { setup, identity, storage, cameraMode, onCameraChange } = props;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const raceRef = useRef<Race | null>(null);
   const initialCamera = useRef(cameraMode);
@@ -30,18 +59,46 @@ export default function RaceView(props: Props) {
     paused: false,
     result: null,
   });
+  const [finish, setFinish] = useState<Finish | null>(null);
 
   useEffect(() => {
+    const { track, course, direction, car, timeOfDay } = setup;
+    const board = { course, direction };
+    let ticket: Promise<Ticket>;
+    // counts runs, so a slow answer is not shown against a later one
+    let run = 0;
+
     const race = createRace({
       canvas: canvasRef.current!,
       track,
       handling: DEVELOPMENT ? tuning : DEFAULT_HANDLING,
-      hud,
+      hud: setup.hud,
+      carColor: setup.carColor,
       cameraMode: initialCamera.current,
       onChange: setState,
       onCameraChange: (mode) => {
         initialCamera.current = mode;
         onCameraChange(mode);
+      },
+      onRunStart: () => {
+        run++;
+        setFinish(null);
+        ticket = startTicket(api, identity, board, track.revision);
+      },
+      onFinish: async (result) => {
+        const finished = run;
+        const previousBest = storage.recordRun(course, direction, {
+          revision: track.revision,
+          ...result,
+        });
+        setFinish({ result, previousBest, save: { state: "saving" } });
+        // sent even if the player has already moved on
+        const save = await saveRun(api, identity, board, await ticket, {
+          car,
+          timeOfDay,
+          ...result,
+        });
+        if (finished === run) setFinish({ result, previousBest, save });
       },
     });
     raceRef.current = race;
@@ -49,10 +106,7 @@ export default function RaceView(props: Props) {
       race.destroy();
       raceRef.current = null;
     };
-  }, [track, hud, onCameraChange]);
-
-  const button =
-    "w-full rounded-full bg-yellow-400 px-6 py-2 font-bold text-slate-900 hover:bg-yellow-300";
+  }, [setup, identity, storage, onCameraChange]);
 
   return (
     <main className="relative h-dvh w-full overflow-hidden">
@@ -66,60 +120,39 @@ export default function RaceView(props: Props) {
 
       {state.paused && (
         <Overlay title="Paused">
-          <button className={button} onClick={() => raceRef.current?.setPaused(false)}>
+          <button className={PRIMARY} onClick={() => raceRef.current?.setPaused(false)}>
             Resume
           </button>
-          <button className={button} onClick={() => raceRef.current?.restart()}>
+          <button className={PRIMARY} onClick={() => raceRef.current?.restart()}>
             Restart
           </button>
           <button
-            className={button}
+            className={PRIMARY}
             onClick={() =>
               raceRef.current?.setCameraMode(cameraMode === "rotate" ? "fixed" : "rotate")
             }
           >
             Camera: {cameraMode === "rotate" ? "rotating" : "fixed"}
           </button>
-          <button className={button} onClick={onQuit}>
+          <button className={PRIMARY} onClick={props.onMainMenu}>
             Quit
           </button>
         </Overlay>
       )}
 
-      {state.result && (
-        <Overlay title="Finish!">
-          <p className="text-center text-4xl font-bold">
-            {formatTime(state.result.totalMs)}
-          </p>
-          <ul>
-            {state.result.sectionMs.map((ms, i) => (
-              <li key={i} className="flex justify-between">
-                <span>
-                  {track.closed ? "Lap" : "Section"} {i + 1}
-                </span>
-                <span>{formatTime(ms)}</span>
-              </li>
-            ))}
-          </ul>
-          <button className={button} onClick={() => raceRef.current?.restart()}>
-            Retry
-          </button>
-          <button className={button} onClick={onQuit}>
-            Quit
-          </button>
-        </Overlay>
+      {state.result && finish && (
+        <>
+          <ResultsPanel
+            {...finish}
+            sectionName={setup.track.closed ? "Lap" : "Section"}
+            onRetry={() => raceRef.current?.restart()}
+            onChangeCourse={props.onChangeCourse}
+            onMainMenu={props.onMainMenu}
+            onChooseName={props.onChooseName}
+          />
+          {props.afterRace}
+        </>
       )}
     </main>
-  );
-}
-
-function Overlay({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="absolute inset-0 z-20 flex items-center justify-center bg-slate-950/40">
-      <div className="flex w-72 flex-col gap-3 rounded-2xl bg-slate-900/95 p-6">
-        <h2 className="text-center text-2xl font-bold text-yellow-400">{title}</h2>
-        {children}
-      </div>
-    </div>
   );
 }

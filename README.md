@@ -6,9 +6,9 @@ A top-down 2D, cartoon-style time attack racing game for the browser.
 > It is not affiliated with or endorsed by any rights holder, and uses no official art,
 > music, logos or badges.
 
-**Status:** in development. Driving, Lake Haruna time attack and the HUD are playable.
-The leaderboard API is ready, but the game does not use it yet. Menus, the leaderboard
-page, other courses, final art and sound are not built yet.
+**Status:** in development. The full flow works for Lake Haruna: menus, time attack,
+results and online leaderboards. The other courses, final art, day and night looks and
+sound are not built yet.
 
 ## Tech stack
 
@@ -23,7 +23,8 @@ page, other courses, final art and sound are not built yet.
 
 ## Setup and run
 
-Requires Node.js 22.18 or newer. The game runs without a database.
+Requires Node.js 22.18 or newer. The game runs without a database, but times and names
+are then not saved.
 
 ```bash
 npm install
@@ -87,8 +88,18 @@ In development builds, the **Tuning** button changes handling values while drivi
 | `game/` | Game logic and drawing, independent of React |
 | `tracks/` | Track JSON files |
 | `tests/` | Unit tests |
-| `lib/` | Shared rules; `lib/server/` holds database access and API logic |
+| `lib/` | Shared rules; `lib/client/` is browser logic, `lib/server/` database and API logic |
 | `db/` | Migrations and database scripts |
+
+### Game flow
+Home, name (first visit only), car, course, loading, race, results. The leaderboard is a
+separate page at `/leaderboard`.
+
+- A run token is requested as each countdown starts, and the time is sent at the finish
+- Without a server the game stays playable. A name chosen offline is claimed when the
+  connection returns, if it is still free
+- The browser's local storage keeps the last choices, personal bests (cleared when a track
+  changes) and the player name. The secret key stays in a cookie scripts cannot read
 
 ### Game loop
 Physics runs at a fixed 60 steps per second. Drawing runs at the screen's refresh rate
@@ -171,6 +182,13 @@ tracks exist (`lib/server/course-rules.ts`).
 ## CHANGELOG
 
 Newest first.
+
+### 0.7.0 (7 December 2026): Menus and game flow
+- Home menu, name entry with recovery code, car and course select, loading screen
+- Results screen, run submission and the paged leaderboard page
+- Offline play, saved choices and personal bests
+- Car colours are placeholders; day and night do not look different yet
+- The temporary test loop is no longer selectable
 
 ### 0.6.0 (7 December 2026): Leaderboard API
 - Endpoints for names, recovery, run tokens and leaderboards

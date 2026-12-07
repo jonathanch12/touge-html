@@ -1,121 +1,160 @@
 "use client";
 
-import { useCallback, useState } from "react";
-import type { HudInfo } from "@/game/render/hud";
-import type { CameraMode } from "@/game/render/world";
-import { buildTrack, type Direction, type Track } from "@/game/track/track";
-import { LAKE_HARUNA, TEST_LOOP } from "@/tracks";
-import RaceView from "./RaceView";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { buildTrack } from "@/game/track/track";
+import { CAR_INFO, COURSE_INFO, directionLabel, TIME_OF_DAY_LABELS } from "@/lib/catalog";
+import { identityStore, INITIAL_IDENTITY, type Identity } from "@/lib/client/identity";
+import { DEFAULT_CHOICES, storage, type Choices } from "@/lib/client/storage";
+import { TRACKS } from "@/tracks";
+import CarScreen from "./menu/CarScreen";
+import CourseScreen from "./menu/CourseScreen";
+import HomeScreen from "./menu/HomeScreen";
+import LoadingScreen from "./menu/LoadingScreen";
+import NameScreen from "./menu/NameScreen";
+import RecoveryCodeDialog from "./menu/RecoveryCodeDialog";
+import RaceView, { type RaceSetup } from "./RaceView";
 
-/**
- * Temporary start screen for testing Phases 1 to 3.
- * The real menus and game flow arrive in Phase 6.
- */
-const COURSES = [LAKE_HARUNA, TEST_LOOP];
+type Step = "home" | "name" | "car" | "course" | "loading" | "race";
 
+const nameOf = (identity: Identity) =>
+  identity.status === "registered" || identity.status === "offline"
+    ? identity.name
+    : null;
+
+function offlineNotice(identity: Identity): string | null {
+  if (identity.status !== "offline") return null;
+  if (!identity.pending) return "Offline: you can play, but times may not be saved.";
+  return `Offline: "${identity.name}" will be claimed when the connection returns. Times cannot be saved until then.`;
+}
+
+/** The game's flow: home, name, car, course, loading, race. */
 export default function GameApp() {
-  const [courseId, setCourseId] = useState(LAKE_HARUNA.id);
-  const [direction, setDirection] = useState<Direction>("forward");
-  const [cameraMode, setCameraMode] = useState<CameraMode>("rotate");
-  const [race, setRace] = useState<{ track: Track; hud: HudInfo } | null>(null);
-  const quit = useCallback(() => setRace(null), []);
+  const { identity, newCode } = useSyncExternalStore(
+    identityStore.subscribe,
+    identityStore.getState,
+    () => INITIAL_IDENTITY,
+  );
+  const [step, setStep] = useState<Step>("home");
+  const [choices, setChoices] = useState<Choices>(DEFAULT_CHOICES);
+  const [setup, setSetup] = useState<RaceSetup | null>(null);
+  const [busy, setBusy] = useState(false);
 
-  const start = () => {
-    const data = COURSES.find((course) => course.id === courseId)!;
-    setRace({
-      track: buildTrack(data, direction),
-      hud: {
-        // Placeholders until name entry and car select exist.
-        playerName: "DRIVER",
-        carName: "86",
-        courseName: data.name,
-        directionLabel: direction === "forward" ? "Clockwise" : "Counter-clockwise",
-        timeOfDay: "Day",
-      },
-    });
+  useEffect(() => {
+    const refresh = () => void identityStore.refresh();
+    refresh();
+    window.addEventListener("online", refresh);
+    return () => window.removeEventListener("online", refresh);
+  }, []);
+
+  const change = useCallback((changes: Partial<Choices>) => {
+    storage.saveChoices(changes);
+    setChoices((current) => ({ ...current, ...changes }));
+  }, []);
+  const changeCamera = useCallback(
+    (camera: Choices["camera"]) => change({ camera }),
+    [change],
+  );
+  const startRace = useCallback(() => setStep("race"), []);
+
+  const chooseCar = () => {
+    setChoices(storage.loadChoices());
+    setStep("car");
   };
 
-  if (race) {
+  const start = async () => {
+    setBusy(true);
+    const who = await identityStore.refresh();
+    setBusy(false);
+    // returning players skip name entry
+    if (nameOf(who)) chooseCar();
+    else setStep("name");
+  };
+
+  const load = () => {
+    const { course, direction, car, timeOfDay } = choices;
+    const data = TRACKS[course];
+    if (!data) return;
+    setSetup({
+      track: buildTrack(data, direction),
+      hud: {
+        playerName: nameOf(identityStore.getState().identity) ?? "DRIVER",
+        carName: CAR_INFO[car].name,
+        courseName: COURSE_INFO[course].name,
+        directionLabel: directionLabel(course, direction),
+        timeOfDay: TIME_OF_DAY_LABELS[timeOfDay],
+      },
+      carColor: CAR_INFO[car].color,
+      course,
+      direction,
+      car,
+      timeOfDay,
+    });
+    setStep("loading");
+  };
+
+  const codeDialog = newCode && (
+    <RecoveryCodeDialog credentials={newCode} onClose={identityStore.acknowledgeCode} />
+  );
+
+  if (step === "race" && setup) {
     return (
       <RaceView
-        track={race.track}
-        hud={race.hud}
-        cameraMode={cameraMode}
-        onCameraChange={setCameraMode}
-        onQuit={quit}
+        setup={setup}
+        identity={identityStore}
+        storage={storage}
+        cameraMode={choices.camera}
+        onCameraChange={changeCamera}
+        onChangeCourse={() => setStep("course")}
+        onMainMenu={() => setStep("home")}
+        onChooseName={() => setStep("name")}
+        afterRace={codeDialog}
       />
     );
   }
+  if (step === "loading") return <LoadingScreen onDone={startRace} />;
+
+  const screen = () => {
+    switch (step) {
+      case "name":
+        return (
+          <NameScreen
+            identity={identity}
+            onClaim={identityStore.claim}
+            onRecover={identityStore.recover}
+            onDone={chooseCar}
+            onBack={() => setStep("home")}
+          />
+        );
+      case "car":
+        return (
+          <CarScreen
+            car={choices.car}
+            notice={offlineNotice(identity)}
+            onChange={(car) => change({ car })}
+            // a pending name can turn out to be taken while the player is choosing
+            onNext={() => setStep(identity.status === "none" ? "name" : "course")}
+            onBack={() => setStep("home")}
+          />
+        );
+      case "course":
+        return (
+          <CourseScreen
+            choices={choices}
+            storage={storage}
+            onChange={change}
+            onRace={load}
+            onBack={() => setStep("car")}
+          />
+        );
+      default:
+        return <HomeScreen identity={identity} busy={busy} onStart={start} />;
+    }
+  };
 
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 p-6">
-      <h1 className="text-5xl font-bold text-yellow-400">Touge HTML</h1>
-      <p className="text-slate-300">Driving test build</p>
-
-      <Choice
-        label="Course"
-        value={courseId}
-        options={COURSES.map((course) => [course.id, course.name])}
-        onChange={setCourseId}
-      />
-      <Choice
-        label="Direction"
-        value={direction}
-        options={[
-          ["forward", "Clockwise"],
-          ["reverse", "Counter-clockwise"],
-        ]}
-        onChange={(value) => setDirection(value as Direction)}
-      />
-      <Choice
-        label="Camera"
-        value={cameraMode}
-        options={[
-          ["rotate", "Rotating"],
-          ["fixed", "Fixed"],
-        ]}
-        onChange={(value) => setCameraMode(value as CameraMode)}
-      />
-
-      <button
-        className="h-32 w-32 rounded-full bg-yellow-400 text-2xl font-bold text-slate-900 shadow-lg hover:bg-yellow-300"
-        onClick={start}
-      >
-        START
-      </button>
-
-      <p className="max-w-md text-center text-sm text-slate-400">
-        W / Up accelerate · S / Down brake and reverse · A D / Left Right steer · Space
-        handbrake · R restart · Esc pause · C camera
-      </p>
-      <p className="text-xs text-slate-500">
-        Unofficial fan project, not affiliated with any rights holder.
-      </p>
-    </main>
-  );
-}
-
-function Choice(props: {
-  label: string;
-  value: string;
-  options: string[][];
-  onChange: (value: string) => void;
-}) {
-  return (
-    <fieldset className="flex flex-wrap items-center justify-center gap-2">
-      <legend className="sr-only">{props.label}</legend>
-      {props.options.map(([value, text]) => (
-        <button
-          key={value}
-          aria-pressed={props.value === value}
-          className={`rounded-full border-2 border-yellow-400 px-4 py-1 font-bold ${
-            props.value === value ? "bg-yellow-400 text-slate-900" : "text-yellow-300"
-          }`}
-          onClick={() => props.onChange(value)}
-        >
-          {text}
-        </button>
-      ))}
-    </fieldset>
+    <>
+      {screen()}
+      {codeDialog}
+    </>
   );
 }

@@ -7,8 +7,8 @@ A top-down 2D, cartoon-style time attack racing game for the browser.
 > music, logos or badges.
 
 **Status:** in development. Driving, Lake Haruna time attack and the HUD are playable.
-The database schema is ready. The online leaderboard, menus, other courses, final art and
-sound are not built yet.
+The leaderboard API is ready, but the game does not use it yet. Menus, the leaderboard
+page, other courses, final art and sound are not built yet.
 
 ## Tech stack
 
@@ -16,6 +16,7 @@ sound are not built yet.
 |---|---|
 | Site, menus and API | Next.js (App Router), React, TypeScript, Tailwind CSS |
 | Game rendering | HTML Canvas 2D |
+| API documentation | OpenAPI 3 with Swagger UI |
 | Tests, lint, format | Vitest, ESLint, Prettier |
 | Database | PostgreSQL with `pg`: local first, Supabase later |
 | Hosting (planned) | Vercel |
@@ -55,6 +56,11 @@ Needed for database work and its tests. With PostgreSQL running:
 The course names are `lake-haruna`, `haruna`, `asagiri` and `hazaka`.
 Database tests are skipped when no database is configured.
 
+### API documentation
+
+With the app running, open <http://localhost:3000/api-docs> for Swagger UI. The OpenAPI
+document itself is at `/api/openapi`. "Try it out" writes to your database.
+
 ## Controls
 
 | Action | Keys |
@@ -77,11 +83,11 @@ In development builds, the **Tuning** button changes handling values while drivi
 
 | Folder | Contents |
 |---|---|
-| `app/` | Pages and React components |
+| `app/` | Pages, React components and API routes |
 | `game/` | Game logic and drawing, independent of React |
 | `tracks/` | Track JSON files |
 | `tests/` | Unit tests |
-| `lib/` | Code shared by the server and scripts |
+| `lib/` | Shared rules; `lib/server/` holds database access and API logic |
 | `db/` | Migrations and database scripts |
 
 ### Game loop
@@ -132,12 +138,44 @@ policies, so only the table owner (the game's server) can read or write.
 Schema changes go in a new file in `db/migrations/`. Course, car and direction names are
 listed in `lib/courses.ts` and in the database constraints.
 
-### API and anti-cheat
-Not built yet.
+### API
+
+| Request | Purpose |
+|---|---|
+| `POST /api/players` | Claim a name; set the cookie and return the recovery code |
+| `GET /api/players/me` | Return the returning player |
+| `POST /api/players/recover` | Restore a name with its recovery code |
+| `POST /api/runs` | Issue a one-time token as a run starts |
+| `GET /api/leaderboard/[course]/[direction]?page=` | 10 records and the page count |
+| `POST /api/leaderboard/[course]/[direction]` | Submit a finished run |
+
+Request and response formats and error codes are in Swagger UI. The description is in
+`lib/server/openapi.ts`; update it when a route changes.
+
+- Players are identified by a random key in an `HttpOnly` cookie. Only hashes of the key
+  and the recovery code are stored. Recovering a name signs the previous browser out
+- A submission runs in one transaction with a lock per leaderboard, so simultaneous
+  finishes cannot leave more than 100 records
+- A name with no records is freed after 30 days of inactivity, when someone else claims it
+- Errors are JSON with a `code` and `message`; an unreachable database gives `503`
+
+### Anti-cheat
+- Section times must be positive, add up to the total and be above the course minimum
+- Each run token works once, for one course and direction and the current track revision
+- A time cannot be longer than the time since its token was issued
+- Name claims, recovery, run starts and submissions are rate limited
+
+This stops casual cheating only. Runs are accepted only for Lake Haruna until the other
+tracks exist (`lib/server/course-rules.ts`).
 
 ## CHANGELOG
 
 Newest first.
+
+### 0.6.0 (7 December 2026): Leaderboard API
+- Endpoints for names, recovery, run tokens and leaderboards
+- Top 100 rules, anti-cheat checks and rate limits
+- Swagger UI at `/api-docs`
 
 ### 0.5.0 (7 December 2026): Database schema
 - Tables for players, records, run tokens and rate limits, with a migration command

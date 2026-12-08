@@ -15,6 +15,7 @@ import { saveRun, startTicket, type SaveStatus, type Ticket } from "@/lib/client
 import type { Best, GameStorage } from "@/lib/client/storage";
 import type { CarId, CourseId, DirectionId, TimeOfDay } from "@/lib/courses";
 import ResultsPanel from "./ResultsPanel";
+import SoundControl from "./SoundControl";
 import TuningPanel from "./TuningPanel";
 import { Overlay, PRIMARY } from "./ui";
 
@@ -151,6 +152,7 @@ export default function RaceView(props: Props) {
           >
             Graphics: {QUALITY_LABELS[props.quality]}
           </button>
+          <SoundControl className="justify-center" />
           <button className={PRIMARY} onClick={props.onMainMenu}>
             Quit
           </button>

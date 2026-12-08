@@ -22,8 +22,11 @@ export function createKeyboard(options: KeyboardOptions) {
   const down = (codes: string[]) => codes.some((code) => held.has(code));
 
   const onKeyDown = (event: KeyboardEvent) => {
-    // Leave typing and the tuning sliders alone.
-    if (event.target instanceof HTMLInputElement) return;
+    // Leave typing and sliders alone, but let Esc resume from the volume slider.
+    const { target } = event;
+    if (target instanceof HTMLInputElement) {
+      if (target.type !== "range" || event.code !== "Escape") return;
+    }
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (DRIVING_KEYS.has(event.code)) {
       event.preventDefault();

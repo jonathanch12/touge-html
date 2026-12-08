@@ -13,6 +13,7 @@ import LoadingScreen from "./menu/LoadingScreen";
 import NameScreen from "./menu/NameScreen";
 import RecoveryCodeDialog from "./menu/RecoveryCodeDialog";
 import RaceView, { type RaceSetup } from "./RaceView";
+import SoundControl, { useSound } from "./SoundControl";
 
 type Step = "home" | "name" | "car" | "course" | "loading" | "race";
 
@@ -38,6 +39,7 @@ export default function GameApp() {
   const [choices, setChoices] = useState<Choices>(DEFAULT_CHOICES);
   const [setup, setSetup] = useState<RaceSetup | null>(null);
   const [busy, setBusy] = useState(false);
+  useSound();
 
   useEffect(() => {
     const refresh = () => void identityStore.refresh();
@@ -157,6 +159,7 @@ export default function GameApp() {
 
   return (
     <>
+      <SoundControl className="fixed right-3 top-3 z-10" />
       {screen()}
       {codeDialog}
     </>

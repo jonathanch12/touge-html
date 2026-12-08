@@ -12,6 +12,7 @@ import {
   type DirectionId,
 } from "@/lib/courses";
 import { formatTime } from "@/game/render/format";
+import SoundControl, { useSound } from "../components/SoundControl";
 import { Choice, LINK, SECONDARY } from "../components/ui";
 
 const DATE: Intl.DateTimeFormatOptions = {
@@ -81,6 +82,7 @@ export default function LeaderboardView() {
   const [direction, setDirection] = useState<DirectionId>("forward");
   const [page, setPage] = useState(1);
   const [attempt, setAttempt] = useState(0);
+  useSound();
   const [answer, setAnswer] = useState<{
     key: string;
     result: ApiResult<LeaderboardPage>;
@@ -146,6 +148,7 @@ export default function LeaderboardView() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-4xl flex-col items-center gap-4 p-6">
+      <SoundControl className="self-end" />
       <h1 className="text-3xl font-bold text-yellow-400">Leaderboard</h1>
 
       <Choice

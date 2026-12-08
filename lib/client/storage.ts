@@ -13,6 +13,7 @@ import {
   type TimeOfDay,
 } from "@/lib/courses";
 import { isOneOf, normaliseName } from "@/lib/validation";
+import { DEFAULT_SOUND, type SoundSettings } from "@/game/audio/system";
 import { QUALITIES, type Quality } from "@/game/render/quality";
 import type { CameraMode } from "@/game/render/world";
 
@@ -47,6 +48,7 @@ const CHOICES = "touge:choices";
 const BESTS = "touge:bests";
 const PLAYER = "touge:player";
 const PENDING = "touge:pending-name";
+const SOUND = "touge:sound";
 
 export function createStorage(backend: () => Backend = () => window.localStorage) {
   // Storage can be blocked or full. The game then just forgets.
@@ -86,6 +88,15 @@ export function createStorage(backend: () => Backend = () => window.localStorage
     };
   };
 
+  const loadSound = (): SoundSettings => {
+    const { volume, muted } = readObject(SOUND);
+    const valid = typeof volume === "number" && volume >= 0 && volume <= 1;
+    return {
+      volume: valid ? volume : DEFAULT_SOUND.volume,
+      muted: typeof muted === "boolean" ? muted : DEFAULT_SOUND.muted,
+    };
+  };
+
   /** Null if there is none, or it was set on an older version of the track. */
   const loadBest = (
     course: CourseId,
@@ -101,6 +112,8 @@ export function createStorage(backend: () => Backend = () => window.localStorage
   };
 
   return {
+    loadSound,
+    saveSound: (settings: SoundSettings) => write(SOUND, JSON.stringify(settings)),
     loadChoices,
     saveChoices(changes: Partial<Choices>) {
       write(CHOICES, JSON.stringify({ ...loadChoices(), ...changes }));

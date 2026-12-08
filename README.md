@@ -7,7 +7,7 @@ A top-down 2D, cartoon-style time attack racing game for the browser.
 > music, logos or badges.
 
 **Status:** in development. All four courses are playable in both directions, with menus,
-results and online leaderboards, five cars, day and night looks and a graphics setting. Sound is not built yet.
+results and online leaderboards, five cars, day and night looks, a graphics setting and sound.
 
 ## Tech stack
 
@@ -15,6 +15,7 @@ results and online leaderboards, five cars, day and night looks and a graphics s
 |---|---|
 | Site, menus and API | Next.js (App Router), React, TypeScript, Tailwind CSS |
 | Game rendering | HTML Canvas 2D |
+| Sound | Web Audio API, generated in code |
 | API documentation | OpenAPI 3 with Swagger UI |
 | Tests, lint, format | Vitest, ESLint, Prettier |
 | Database | PostgreSQL with `pg`: local first, Supabase later |
@@ -129,6 +130,18 @@ All art is original and drawn in code; there are no image files.
 - **Speed:** only what is near the camera is drawn, trees and glows are drawn once and
   reused, and the night layer is drawn at a third of the screen size
 
+### Sound
+All sounds are generated in code with the Web Audio API; there are no audio files.
+
+- **Engine:** pitch follows speed through five simulated gears. Each car has its own mix
+  of waves, tone, burble and turbo whistle (`game/audio/model.ts`)
+- **Race:** tyre screech while drifting, impact sounds on guardrail hits, and countdown
+  and GO beeps. Menu buttons click
+- **Controls:** mute and volume are on the menus, the leaderboard page and the pause menu,
+  and are saved in the browser
+- Audio starts with the first click or key press, as browsers require, and stops on pause,
+  quit and a hidden tab. It only reads the race, so it cannot affect handling or times
+
 ### Graphics levels
 Low, Medium and Max (default), chosen on the course screen or in the pause menu
 (`game/render/quality.ts`). Lower levels draw fewer pixels and less scenery. Handling and
@@ -219,6 +232,13 @@ unlikely ones.
 ## CHANGELOG
 
 Newest first.
+
+### 0.10.0 (8 December 2026): Sound
+- Engine sound with simulated gear changes, different for each car
+- Tyre screech, guardrail impacts, countdown and GO beeps, and menu clicks
+- Mute and volume controls, saved in the browser
+- Sound stops on pause, quit and a hidden tab
+- Esc now resumes even while a slider has focus
 
 ### 0.9.1 (8 December 2026): Graphics setting and blind attack
 - Graphics setting: Low, Medium or Max (default), for low-end computers

@@ -3,6 +3,7 @@
  * Independent of React; the UI talks to it through the returned controls.
  */
 import type { CarId } from "../lib/courses";
+import { createRaceSound } from "./audio/race";
 import { speedOf, STEP } from "./core/car";
 import type { Handling } from "./core/handling";
 import { lerp, lerpAngle } from "./core/math";
@@ -73,6 +74,7 @@ export function createRace(options: RaceOptions) {
   let lastTime: number | null = null;
   let frame = 0;
   let announced = "";
+  const sound = createRaceSound(options.car);
 
   const announce = () => {
     const key = `${session.phase}:${paused}`;
@@ -92,12 +94,14 @@ export function createRace(options: RaceOptions) {
     paused = false;
     accumulator = 0;
     announced = "";
+    sound.reset();
     options.onRunStart();
     announce();
   };
   const setPaused = (value: boolean) => {
     if (session.phase === "finished") return;
     paused = value;
+    sound.setPaused(value);
     keyboard.clear();
     announce();
   };
@@ -176,6 +180,7 @@ export function createRace(options: RaceOptions) {
         const impact = stepSession(session, input, handling);
         braking = session.phase === "racing" && input.brake;
         stepEffects(effects, session.car, track, session.trackIndex, impact);
+        sound.step(session, input, impact, handling.maxSpeed);
         accumulator -= STEP;
       }
       const { heading, vx, vy } = session.car;
@@ -202,6 +207,7 @@ export function createRace(options: RaceOptions) {
       observer.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       keyboard.destroy();
+      sound.destroy();
     },
   };
 }

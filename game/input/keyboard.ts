@@ -14,6 +14,7 @@ export interface KeyboardOptions {
   onRestart: () => void;
   onPause: () => void;
   onCamera: () => void;
+  onLights: () => void;
 }
 
 export function createKeyboard(options: KeyboardOptions) {
@@ -33,6 +34,7 @@ export function createKeyboard(options: KeyboardOptions) {
     if (event.code === "KeyR") options.onRestart();
     else if (event.code === "Escape") options.onPause();
     else if (event.code === "KeyC") options.onCamera();
+    else if (event.code === "KeyL") options.onLights();
   };
   const onKeyUp = (event: KeyboardEvent) => {
     // Stops Space from also "clicking" a focused button.

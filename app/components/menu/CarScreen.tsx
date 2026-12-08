@@ -1,21 +1,32 @@
+import { carShapes } from "@/game/render/cars";
+import { INK, OUTLINE } from "@/game/render/theme";
 import { CAR_INFO } from "@/lib/catalog";
 import { CARS, type CarId } from "@/lib/courses";
 import { LINK, PRIMARY, Screen } from "../ui";
 
-/** Placeholder top view of a car, until Phase 8 artwork. */
-function CarPicture({ color }: { color: string }) {
+/** The car's race artwork, turned to point up. */
+function CarPicture({ car }: { car: CarId }) {
   return (
-    <svg viewBox="0 0 44 80" className="h-20 w-11" aria-hidden="true">
-      <g fill="#1c2230">
-        <rect x="1" y="12" width="9" height="16" rx="3" />
-        <rect x="34" y="12" width="9" height="16" rx="3" />
-        <rect x="1" y="52" width="9" height="16" rx="3" />
-        <rect x="34" y="52" width="9" height="16" rx="3" />
-      </g>
-      <g stroke="#1c2230" strokeWidth="3">
-        <rect x="5" y="3" width="34" height="74" rx="11" fill={color} />
-        <rect x="10" y="23" width="24" height="14" rx="4" fill="#7fd4ff" />
-        <rect x="10" y="42" width="24" height="24" rx="5" fill="#2b3040" />
+    <svg
+      viewBox="-1.3 -2.4 2.6 4.8"
+      className="h-28 w-16 rounded-lg bg-slate-500 p-1"
+      aria-hidden="true"
+    >
+      <g
+        transform="rotate(-90)"
+        stroke={INK}
+        strokeWidth={OUTLINE * 2}
+        strokeLinejoin="round"
+        paintOrder="stroke"
+      >
+        {carShapes(car).map((shape, i) => (
+          <path
+            key={i}
+            d={shape.d}
+            fill={shape.fill}
+            stroke={shape.flat ? "none" : undefined}
+          />
+        ))}
       </g>
     </svg>
   );
@@ -43,7 +54,7 @@ export default function CarScreen(props: {
             }`}
             onClick={() => props.onChange(car)}
           >
-            <CarPicture color={CAR_INFO[car].color} />
+            <CarPicture car={car} />
             {CAR_INFO[car].name}
           </button>
         ))}

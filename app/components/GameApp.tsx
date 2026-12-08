@@ -54,6 +54,10 @@ export default function GameApp() {
     (camera: Choices["camera"]) => change({ camera }),
     [change],
   );
+  const changeQuality = useCallback(
+    (quality: Choices["quality"]) => change({ quality }),
+    [change],
+  );
   const startRace = useCallback(() => setStep("race"), []);
 
   const chooseCar = () => {
@@ -82,7 +86,6 @@ export default function GameApp() {
         directionLabel: directionLabel(course, direction),
         timeOfDay: TIME_OF_DAY_LABELS[timeOfDay],
       },
-      carColor: CAR_INFO[car].color,
       course,
       direction,
       car,
@@ -103,6 +106,8 @@ export default function GameApp() {
         storage={storage}
         cameraMode={choices.camera}
         onCameraChange={changeCamera}
+        quality={choices.quality}
+        onQualityChange={changeQuality}
         onChangeCourse={() => setStep("course")}
         onMainMenu={() => setStep("home")}
         onChooseName={() => setStep("name")}

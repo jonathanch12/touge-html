@@ -2,6 +2,7 @@ import { COURSE_INFO, directionLabel, TIME_OF_DAY_LABELS } from "@/lib/catalog";
 import type { Choices, GameStorage } from "@/lib/client/storage";
 import { COURSES, DIRECTIONS, TIMES_OF_DAY } from "@/lib/courses";
 import { formatTime } from "@/game/render/format";
+import { QUALITIES, QUALITY_LABELS } from "@/game/render/quality";
 import { TRACKS } from "@/tracks";
 import { Choice, LINK, PRIMARY, Screen } from "../ui";
 
@@ -12,7 +13,7 @@ export default function CourseScreen(props: {
   onRace: () => void;
   onBack: () => void;
 }) {
-  const { course, direction, timeOfDay, camera } = props.choices;
+  const { course, direction, timeOfDay, camera, quality } = props.choices;
   const track = TRACKS[course];
   const best = props.storage.loadBest(course, direction, track.revision);
 
@@ -56,6 +57,22 @@ export default function CourseScreen(props: {
         ]}
         onChange={(value) => props.onChange({ camera: value })}
       />
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <span className="text-sm text-slate-300" aria-hidden="true">
+          Graphics
+        </span>
+        <Choice
+          label="Graphics"
+          value={quality}
+          options={QUALITIES.map((id) => [id, QUALITY_LABELS[id]] as const)}
+          onChange={(value) => props.onChange({ quality: value })}
+        />
+      </div>
+      {timeOfDay === "night" && (
+        <p className="text-sm text-slate-400">
+          Press L to switch your lights off and on.
+        </p>
+      )}
 
       <p className="text-sm text-slate-300">
         Your best: {best ? formatTime(best.totalMs) : "none yet"}

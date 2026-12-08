@@ -6,6 +6,7 @@ import { tuning } from "@/game/core/tuning";
 import { createRace, type Race, type RaceState } from "@/game/engine";
 import type { Result } from "@/game/race/session";
 import type { HudInfo } from "@/game/render/hud";
+import { nextQuality, QUALITY_LABELS, type Quality } from "@/game/render/quality";
 import type { CameraMode } from "@/game/render/world";
 import type { Track } from "@/game/track/track";
 import { api } from "@/lib/client/api";
@@ -23,7 +24,6 @@ const DEVELOPMENT = process.env.NODE_ENV !== "production";
 export interface RaceSetup {
   track: Track;
   hud: HudInfo;
-  carColor: string;
   course: CourseId;
   direction: DirectionId;
   car: CarId;
@@ -36,6 +36,8 @@ interface Props {
   storage: GameStorage;
   cameraMode: CameraMode;
   onCameraChange: (mode: CameraMode) => void;
+  quality: Quality;
+  onQualityChange: (quality: Quality) => void;
   onChangeCourse: () => void;
   onMainMenu: () => void;
   onChooseName: () => void;
@@ -54,6 +56,7 @@ export default function RaceView(props: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const raceRef = useRef<Race | null>(null);
   const initialCamera = useRef(cameraMode);
+  const initialQuality = useRef(props.quality);
   const [state, setState] = useState<RaceState>({
     phase: "countdown",
     paused: false,
@@ -73,8 +76,10 @@ export default function RaceView(props: Props) {
       track,
       handling: DEVELOPMENT ? tuning : DEFAULT_HANDLING,
       hud: setup.hud,
-      carColor: setup.carColor,
+      car,
+      night: timeOfDay === "night",
       cameraMode: initialCamera.current,
+      quality: initialQuality.current,
       onChange: setState,
       onCameraChange: (mode) => {
         initialCamera.current = mode;
@@ -116,6 +121,7 @@ export default function RaceView(props: Props) {
 
       <p className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-slate-900/70 px-3 py-1 text-xs">
         R restart · Esc pause · C camera
+        {setup.timeOfDay === "night" && " · L lights"}
       </p>
 
       {state.paused && (
@@ -133,6 +139,17 @@ export default function RaceView(props: Props) {
             }
           >
             Camera: {cameraMode === "rotate" ? "rotating" : "fixed"}
+          </button>
+          <button
+            className={PRIMARY}
+            onClick={() => {
+              const quality = nextQuality(props.quality);
+              initialQuality.current = quality;
+              raceRef.current?.setQuality(quality);
+              props.onQualityChange(quality);
+            }}
+          >
+            Graphics: {QUALITY_LABELS[props.quality]}
           </button>
           <button className={PRIMARY} onClick={props.onMainMenu}>
             Quit

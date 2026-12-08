@@ -2,6 +2,7 @@
  * Runs a race on a canvas: fixed 60 Hz physics, drawing at the screen's rate.
  * Independent of React; the UI talks to it through the returned controls.
  */
+import type { CarId } from "../lib/courses";
 import { speedOf, STEP } from "./core/car";
 import type { Handling } from "./core/handling";
 import { lerp, lerpAngle } from "./core/math";
@@ -13,11 +14,12 @@ import {
   type Phase,
   type Result,
 } from "./race/session";
+import { createEffects, stepEffects } from "./render/effects";
 import { drawHud, type HudInfo } from "./render/hud";
+import { pixelRatio, type Quality } from "./render/quality";
 import {
   cameraTarget,
-  centreLine,
-  drawWorld,
+  createScene,
   followCamera,
   type CameraMode,
   type Pose,
@@ -37,7 +39,9 @@ export interface RaceOptions {
   handling: Handling;
   hud: HudInfo;
   cameraMode: CameraMode;
-  carColor: string;
+  car: CarId;
+  night: boolean;
+  quality: Quality;
   /** A countdown has begun: at the start and on every restart. */
   onRunStart: () => void;
   /** Called once for each completed run. */
@@ -52,7 +56,14 @@ const MAX_FRAME = 0.25;
 export function createRace(options: RaceOptions) {
   const { canvas, track, handling, hud } = options;
   const ctx = canvas.getContext("2d")!;
-  const path = centreLine(track);
+  let quality = options.quality;
+  const buildScene = () =>
+    createScene({ track, car: options.car, night: options.night, quality });
+  let scene = buildScene();
+  // The player's choice stays through restarts and retries.
+  let lights = true;
+  let effects = createEffects();
+  let braking = false;
   let cameraMode = options.cameraMode;
   let session = createSession(track);
   let paused = false;
@@ -75,6 +86,8 @@ export function createRace(options: RaceOptions) {
   const restart = () => {
     session = createSession(track);
     previous = { ...session.car };
+    effects = createEffects();
+    braking = false;
     cameraAngle = session.car.heading;
     paused = false;
     accumulator = 0;
@@ -93,7 +106,13 @@ export function createRace(options: RaceOptions) {
     options.onCameraChange(mode);
   };
 
+  const toggleLights = () => {
+    // Only at night: by day the lights are not used.
+    if (options.night && !paused) lights = !lights;
+  };
+
   const keyboard = createKeyboard({
+    onLights: toggleLights,
     onRestart: restart,
     onPause: () => setPaused(!paused),
     onCamera: () => setCameraMode(cameraMode === "rotate" ? "fixed" : "rotate"),
@@ -105,13 +124,20 @@ export function createRace(options: RaceOptions) {
   document.addEventListener("visibilitychange", onVisibility);
 
   const resize = () => {
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const ratio = pixelRatio(quality, window.devicePixelRatio);
     canvas.width = Math.round(canvas.clientWidth * ratio);
     canvas.height = Math.round(canvas.clientHeight * ratio);
   };
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   resize();
+
+  const setQuality = (value: Quality) => {
+    if (value === quality) return;
+    quality = value;
+    scene = buildScene();
+    resize();
+  };
 
   const draw = (alpha: number) => {
     const { car } = session;
@@ -134,8 +160,8 @@ export function createRace(options: RaceOptions) {
       width,
       height,
     );
-    drawWorld(ctx, track, path, camera, pose, options.carColor, width, height);
-    drawHud(ctx, session, hud, path, width, height);
+    scene.draw(ctx, { camera, car: pose, braking, lights, effects, width, height });
+    drawHud(ctx, session, hud, scene.path, width, height);
   };
 
   const tick = (time: number) => {
@@ -146,7 +172,10 @@ export function createRace(options: RaceOptions) {
       while (accumulator >= STEP) {
         const { x, y, heading } = session.car;
         previous = { x, y, heading };
-        stepSession(session, keyboard.read(), handling);
+        const input = keyboard.read();
+        const impact = stepSession(session, input, handling);
+        braking = session.phase === "racing" && input.brake;
+        stepEffects(effects, session.car, track, session.trackIndex, impact);
         accumulator -= STEP;
       }
       const { heading, vx, vy } = session.car;
@@ -167,6 +196,7 @@ export function createRace(options: RaceOptions) {
     restart,
     setPaused,
     setCameraMode,
+    setQuality,
     destroy() {
       cancelAnimationFrame(frame);
       observer.disconnect();

@@ -7,7 +7,7 @@ const RADIUS = CAR_WIDTH / 2;
 const AXLE = CAR_LENGTH / 2 - RADIUS;
 const BOUNCE = 0.25;
 /** Slower contact than this is a graze: no immediate speed cut. */
-const IMPACT_SPEED = 1.5;
+export const IMPACT_SPEED = 1.5;
 
 /**
  * Keep the car between the guardrails and apply the penalty.

@@ -13,6 +13,7 @@ import {
   type TimeOfDay,
 } from "@/lib/courses";
 import { isOneOf, normaliseName } from "@/lib/validation";
+import { QUALITIES, type Quality } from "@/game/render/quality";
 import type { CameraMode } from "@/game/render/world";
 
 export interface Choices {
@@ -21,6 +22,7 @@ export interface Choices {
   direction: DirectionId;
   timeOfDay: TimeOfDay;
   camera: CameraMode;
+  quality: Quality;
 }
 
 export const DEFAULT_CHOICES: Choices = {
@@ -29,6 +31,7 @@ export const DEFAULT_CHOICES: Choices = {
   direction: "forward",
   timeOfDay: "day",
   camera: "rotate",
+  quality: "max",
 };
 
 export interface Best {
@@ -79,6 +82,7 @@ export function createStorage(backend: () => Backend = () => window.localStorage
       direction: pick(DIRECTIONS, saved.direction, DEFAULT_CHOICES.direction),
       timeOfDay: pick(TIMES_OF_DAY, saved.timeOfDay, DEFAULT_CHOICES.timeOfDay),
       camera: pick(["rotate", "fixed"], saved.camera, DEFAULT_CHOICES.camera),
+      quality: pick(QUALITIES, saved.quality, DEFAULT_CHOICES.quality),
     };
   };
 

@@ -15,13 +15,13 @@ export function directionLabel(course: CourseId, direction: DirectionId): string
   return direction === "forward" ? "Forward" : "Reverse";
 }
 
-/** Colours are placeholders until each car has its own artwork. */
-export const CAR_INFO: Record<CarId, { name: string; color: string }> = {
-  "86": { name: "86", color: "#f4f6fa" },
-  rc7: { name: "RC7", color: "#ff5a4d" },
-  rd7: { name: "RD7", color: "#ffd23f" },
-  "32bn": { name: "32 BN", color: "#8f9bb3" },
-  gc: { name: "GC", color: "#3d7bff" },
+/** The artwork is in game/render/cars.ts. */
+export const CAR_INFO: Record<CarId, { name: string }> = {
+  "86": { name: "86" },
+  rc7: { name: "RC7" },
+  rd7: { name: "RD7" },
+  "32bn": { name: "32 BN" },
+  gc: { name: "GC" },
 };
 
 export const TIME_OF_DAY_LABELS: Record<TimeOfDay, "Day" | "Night"> = {

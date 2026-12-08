@@ -7,8 +7,7 @@ A top-down 2D, cartoon-style time attack racing game for the browser.
 > music, logos or badges.
 
 **Status:** in development. All four courses are playable in both directions, with menus,
-results and online leaderboards. The layouts are first drafts. Final art, day and night
-looks and sound are not built yet.
+results and online leaderboards, five cars, day and night looks and a graphics setting. Sound is not built yet.
 
 ## Tech stack
 
@@ -73,6 +72,7 @@ document itself is at `/api/openapi`. "Try it out" writes to your database.
 | Restart | R |
 | Pause | Esc |
 | Camera: rotating or fixed | C |
+| Car lights off or on (night only) | L |
 
 In development builds, the **Tuning** button changes handling values while driving.
 "Copy values" puts them on the clipboard; to keep them, paste them into
@@ -113,6 +113,26 @@ sideways part, and the handbrake lowers grip to start a drift. All cars share on
 values. The car collides with the guardrails as two circles (front and rear). An impact
 cuts speed once, then acceleration is reduced for 500 ms. Contact during that time
 restarts the timer without another speed cut.
+
+### Art
+All art is original and drawn in code; there are no image files.
+
+- **Style:** cartoon, with dark ink outlines and bright flat colours (`game/render/theme.ts`)
+- **Cars:** SVG path shapes in metres (`cars.ts`), shared by the race and the car menu. All
+  five have the same size, matching the collision size
+- **Courses:** each has its own colours and scenery (lakeside, cedar forest, misty pass,
+  autumn). Scenery is placed from the track file, always outside the guardrails, and arrow
+  boards mark sharp corners
+- **Night:** the scene is darkened, with headlights, tail lights, reflectors and lamps at
+  the start, section and finish lines
+- **Effects:** drift smoke, skid marks and guardrail sparks. They never change the physics
+- **Speed:** only what is near the camera is drawn, trees and glows are drawn once and
+  reused, and the night layer is drawn at a third of the screen size
+
+### Graphics levels
+Low, Medium and Max (default), chosen on the course screen or in the pause menu
+(`game/render/quality.ts`). Lower levels draw fewer pixels and less scenery. Handling and
+times are the same at every level. On a slow computer, use Low.
 
 ### Track format
 
@@ -199,6 +219,17 @@ unlikely ones.
 ## CHANGELOG
 
 Newest first.
+
+### 0.9.1 (8 December 2026): Graphics setting and blind attack
+- Graphics setting: Low, Medium or Max (default), for low-end computers
+- At night, L switches the car's lights off and on; brake lights still work when off
+
+### 0.9.0 (8 December 2026): Cars and gameplay visuals
+- Original artwork for the five cars, also used in car select
+- Scenery and colours for each course, and new road and guardrail art
+- Day and night looks, with car lights at night
+- Drift smoke, skid marks and a guardrail hit effect
+- Faster drawing and course preparation
 
 ### 0.8.0 (7 December 2026): All courses and track editor
 - First drafts of Haruna, Asagiri and Hazaka, point to point with three sections

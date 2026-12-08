@@ -67,7 +67,7 @@ describe("local storage", () => {
     const { storage } = browser();
     expect(storage.loadChoices()).toEqual(DEFAULT_CHOICES);
     storage.saveChoices({ car: "gc", camera: "fixed" });
-    storage.saveChoices({ course: "nowhere" as never });
+    storage.saveChoices({ course: "nowhere" as never, quality: "ultra" as never });
     expect(storage.loadChoices()).toEqual({
       ...DEFAULT_CHOICES,
       car: "gc",

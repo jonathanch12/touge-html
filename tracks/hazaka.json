@@ -3,7 +3,7 @@
   "name": "Hazaka",
   "revision": 1,
   "closed": false,
-  "width": 11,
+  "width": 18,
   "startDistance": 90,
   "sectionDistances": [1084, 2078],
   "finishDistance": 3072,

@@ -31,6 +31,8 @@ describe("countdown", () => {
   });
 });
 
+const LONG_LOOPS: readonly string[] = ["peak-drome", "peninsula"];
+
 describe("timing", () => {
   it("keeps section times adding up to the total despite rounding", () => {
     const splits = [2501, 5003, 7507];
@@ -60,9 +62,9 @@ describe("timing", () => {
     );
     expect(result.sectionMs).toHaveLength(SECTION_COUNTS[course]);
     expect(result.sectionMs.reduce((sum, ms) => sum + ms)).toBe(result.totalMs);
-    // the target is one to two minutes
+    // the target is one to two minutes, and up to four on the long one-lap loops
     expect(result.totalMs).toBeGreaterThan(60_000);
-    expect(result.totalMs).toBeLessThan(150_000);
+    expect(result.totalMs).toBeLessThan(LONG_LOOPS.includes(course) ? 240_000 : 150_000);
     courseRules(course, direction).minimumSectionMs.forEach((minimum, i) => {
       expect(result.sectionMs[i]).toBeGreaterThan(minimum);
     });

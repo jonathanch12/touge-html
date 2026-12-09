@@ -6,7 +6,7 @@ A top-down 2D, cartoon-style time attack racing game for the browser.
 > It is not affiliated with or endorsed by any rights holder, and uses no official art,
 > music, logos or badges.
 
-**Status:** in development. All four courses are playable in both directions, with menus,
+**Status:** in development. All six courses are playable in both directions, with menus,
 results and online leaderboards, five cars, day and night looks, a graphics setting and sound.
 
 ## Tech stack
@@ -52,9 +52,10 @@ Needed for database work and its tests. With PostgreSQL running:
 | `npm run db:migrate` | Create or update the schema |
 | `npm run db:seed` | Replace the test records (local databases only) |
 | `npm run db:reset -- <course>` | Count one course's records, both directions; add `--yes` to delete them |
-| `npm run db:reset -- --all` | The same for all eight leaderboards |
+| `npm run db:reset -- --all` | The same for all twelve leaderboards |
 
-The course names are `lake-haruna`, `haruna`, `asagiri` and `hazaka`.
+The course names are `lake-haruna`, `haruna`, `asagiri`, `hazaka`, `peak-drome` and
+`peninsula`.
 Database tests are skipped when no database is configured.
 
 ### API documentation
@@ -157,7 +158,7 @@ times are the same at every level. On a slow computer, use Low.
 | `width` | Metres between the guardrails |
 | `points` | Control points in metres, smoothed with a centripetal Catmull-Rom spline |
 | `startDistance` | Start line, in metres along the road |
-| `laps` | Loops only; each lap is one section |
+| `laps` | Loops only; each lap is one section (Lake Haruna has 2, the newer loops 1) |
 | `sectionDistances`, `finishDistance` | Point to point only |
 
 One file serves both directions.
@@ -168,6 +169,8 @@ One file serves both directions.
 | Haruna | Point to point | 3.9 km | 1:51 |
 | Asagiri | Point to point | 4.0 km | 1:45 |
 | Hazaka | Point to point | 3.2 km | 1:55 |
+| Peak Drome | Loop, 1 lap | 7.5 km | 3:07 |
+| Peninsula | Loop, 1 lap | 6.9 km | 2:55 |
 
 ### Track editor
 In development, open <http://localhost:3000/editor>. It draws and adjusts roads, places
@@ -232,6 +235,13 @@ unlikely ones.
 ## CHANGELOG
 
 Newest first.
+
+### 0.11.0 (9 December 2026): Peak Drome and Peninsula
+- Two new one-lap loop courses, each in both directions (clockwise and counter-clockwise)
+- Their leaderboards start empty, so there are now twelve
+- Migration `0002` adds the courses and allows a one-section record; run `npm run db:migrate`
+- Both are much longer than the first four courses (about 3 minutes for the test autopilot)
+- Peninsula: removed a duplicate last control point that made a kink at the start line
 
 ### 0.10.0 (8 December 2026): Sound
 - Engine sound with simulated gear changes, different for each car

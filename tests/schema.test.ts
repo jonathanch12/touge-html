@@ -88,7 +88,7 @@ describe.skipIf(!url)("database schema", () => {
     for (const [i, car] of CARS.entries()) {
       await addRecord(await addPlayer(`C${i}`), { car });
     }
-    expect(await count("records")).toBe(8 + CARS.length);
+    expect(await count("records")).toBe(COURSES.length * DIRECTIONS.length + CARS.length);
   });
 
   it("allows one record per player, course and direction", async () => {

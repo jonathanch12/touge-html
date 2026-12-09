@@ -7,6 +7,7 @@ import { api, type ApiResult, type LeaderboardPage } from "@/lib/client/api";
 import {
   COURSES,
   DIRECTIONS,
+  isLoopCourse,
   SECTION_COUNTS,
   type CourseId,
   type DirectionId,
@@ -22,7 +23,7 @@ const DATE: Intl.DateTimeFormatOptions = {
 };
 
 function Records({ course, data }: { course: CourseId; data: LeaderboardPage }) {
-  const sectionName = course === "lake-haruna" ? "Lap" : "Section";
+  const sectionName = isLoopCourse(course) ? "Lap" : "Section";
   const sections = Array.from({ length: SECTION_COUNTS[course] }, (_, i) => i);
 
   return (

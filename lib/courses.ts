@@ -4,10 +4,25 @@
  * needs a new migration.
  */
 
-export const COURSES = ["lake-haruna", "haruna", "asagiri", "hazaka"] as const;
+export const COURSES = [
+  "lake-haruna",
+  "haruna",
+  "asagiri",
+  "hazaka",
+  "peak-drome",
+  "peninsula",
+] as const;
 export type CourseId = (typeof COURSES)[number];
 
-/** On Lake Haruna, forward is clockwise and reverse is counter-clockwise. */
+/** Courses that are loops. Their sections are laps. */
+export const LOOP_COURSES: readonly CourseId[] = [
+  "lake-haruna",
+  "peak-drome",
+  "peninsula",
+];
+export const isLoopCourse = (course: CourseId) => LOOP_COURSES.includes(course);
+
+/** On a loop, forward is clockwise and reverse is counter-clockwise. */
 export const DIRECTIONS = ["forward", "reverse"] as const;
 export type DirectionId = (typeof DIRECTIONS)[number];
 
@@ -22,6 +37,8 @@ export const SECTION_COUNTS: Record<CourseId, number> = {
   haruna: 3,
   asagiri: 3,
   hazaka: 3,
+  "peak-drome": 1,
+  peninsula: 1,
 };
 
 export const LEADERBOARD_SIZE = 100;

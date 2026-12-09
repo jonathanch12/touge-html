@@ -1,15 +1,23 @@
 /** Names and labels shown in menus, the HUD and the leaderboard. */
-import type { CarId, CourseId, DirectionId, TimeOfDay } from "./courses";
+import {
+  isLoopCourse,
+  type CarId,
+  type CourseId,
+  type DirectionId,
+  type TimeOfDay,
+} from "./courses";
 
 export const COURSE_INFO: Record<CourseId, { name: string; difficulty: string }> = {
   "lake-haruna": { name: "Lake Haruna", difficulty: "Very Easy" },
   haruna: { name: "Haruna", difficulty: "Easy" },
   asagiri: { name: "Asagiri", difficulty: "Challenging" },
   hazaka: { name: "Hazaka", difficulty: "Extreme" },
+  "peak-drome": { name: "Peak Drome", difficulty: "Hard" },
+  peninsula: { name: "Peninsula", difficulty: "Moderate" },
 };
 
 export function directionLabel(course: CourseId, direction: DirectionId): string {
-  if (course === "lake-haruna") {
+  if (isLoopCourse(course)) {
     return direction === "forward" ? "Clockwise" : "Counter-clockwise";
   }
   return direction === "forward" ? "Forward" : "Reverse";

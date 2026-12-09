@@ -138,6 +138,42 @@ const THEMES: Record<string, Theme> = {
     ],
     density: 0.55,
   },
+  // High, bare mountain top with rock and a few hardy pines.
+  "peak-drome": {
+    ...BASE,
+    ground: "#a7b58a",
+    patch: "#9aab7e",
+    tuft: "#7f9468",
+    verge: "#b9b09a",
+    road: "#5d6272",
+    foliage: {
+      ...BASE.foliage,
+      pine: [["#35604f", "#4c7c68"]],
+      bush: [["#6a8a55", "#8aae6c"]],
+    },
+    mix: [
+      ["rock", 5],
+      ["pine", 3],
+      ["bush", 2],
+    ],
+    density: 0.42,
+  },
+  // Coast road with the sea inside the loop.
+  peninsula: {
+    ...BASE,
+    ground: "#8fd06a",
+    patch: "#82c45e",
+    tuft: "#68b04c",
+    verge: "#e2d3a0",
+    mix: [
+      ["round", 4],
+      ["bush", 4],
+      ["pine", 2],
+      ["rock", 1],
+    ],
+    density: 0.34,
+    lake: { water: "#2f9fd8", ripple: "#8fd6f5", shore: "#f0dfa6" },
+  },
 };
 
 export const themeFor = (trackId: string): Theme => THEMES[trackId] ?? BASE;

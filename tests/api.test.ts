@@ -190,6 +190,15 @@ describe.skipIf(!url)("API", () => {
       expect([response.status, response.code]).toEqual([400, "invalid_name"]);
     });
 
+    it("refuses an offensive name, also one written with digits", async () => {
+      for (const name of ["fuck", "5h1t"]) {
+        const response = await claim(name);
+        expect([response.status, response.code]).toEqual([400, "name_not_allowed"]);
+      }
+      const { rows } = await sql.query("SELECT 1 FROM players");
+      expect(rows).toHaveLength(0);
+    });
+
     it("refuses a body that is not a JSON object", async () => {
       for (const body of ["{", "[]", "null"]) {
         expect((await claim("A", { body })).code).toBe("invalid_request");

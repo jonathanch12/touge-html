@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { DEFAULT_HANDLING } from "@/game/core/handling";
-import { tuning } from "@/game/core/tuning";
+import { prepareTuning, tuning } from "@/game/core/tuning";
 import { createRace, type Race, type RaceState } from "@/game/engine";
 import type { Result } from "@/game/race/session";
 import type { HudInfo } from "@/game/render/hud";
@@ -64,6 +63,8 @@ export default function RaceView(props: Props) {
     result: null,
   });
   const [finish, setFinish] = useState<Finish | null>(null);
+  // the tuning page of the pause menu
+  const [tuningOpen, setTuningOpen] = useState(false);
 
   useEffect(() => {
     const { track, course, direction, car, timeOfDay } = setup;
@@ -72,16 +73,22 @@ export default function RaceView(props: Props) {
     // counts runs, so a slow answer is not shown against a later one
     let run = 0;
 
+    prepareTuning(course, storage.loadTuning());
     const race = createRace({
       canvas: canvasRef.current!,
       track,
-      handling: DEVELOPMENT ? tuning : DEFAULT_HANDLING,
+      // live, so the tuning panel changes the car at once
+      handling: tuning,
       hud: setup.hud,
       car,
       night: timeOfDay === "night",
       cameraMode: initialCamera.current,
       quality: initialQuality.current,
-      onChange: setState,
+      onChange: (next) => {
+        setState(next);
+        // pausing again starts on the main pause page
+        if (!next.paused) setTuningOpen(false);
+      },
       onCameraChange: (mode) => {
         initialCamera.current = mode;
         onCameraChange(mode);
@@ -118,14 +125,22 @@ export default function RaceView(props: Props) {
     <main className="relative h-dvh w-full overflow-hidden">
       <canvas ref={canvasRef} className="block h-full w-full" />
 
-      {DEVELOPMENT && <TuningPanel />}
-
       <p className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-slate-900/70 px-3 py-1 text-xs">
         R restart · Esc pause · C camera
         {setup.timeOfDay === "night" && " · L lights"}
       </p>
 
-      {state.paused && (
+      {state.paused && tuningOpen && (
+        <Overlay title="Tuning">
+          <TuningPanel
+            storage={storage}
+            copyValues={DEVELOPMENT}
+            onBack={() => setTuningOpen(false)}
+          />
+        </Overlay>
+      )}
+
+      {state.paused && !tuningOpen && (
         <Overlay title="Paused">
           <button className={PRIMARY} onClick={() => raceRef.current?.setPaused(false)}>
             Resume
@@ -151,6 +166,9 @@ export default function RaceView(props: Props) {
             }}
           >
             Graphics: {QUALITY_LABELS[props.quality]}
+          </button>
+          <button className={PRIMARY} onClick={() => setTuningOpen(true)}>
+            Tuning
           </button>
           <SoundControl className="justify-center" />
           <button className={PRIMARY} onClick={props.onMainMenu}>

@@ -1,5 +1,6 @@
 /**
- * What the browser remembers: last choices, personal bests and the player name.
+ * What the browser remembers: last choices, personal bests, the handling tune
+ * and the player name.
  * The secret key is not here; it is in a cookie that scripts cannot read.
  */
 import {
@@ -16,6 +17,7 @@ import { isOneOf, normaliseName } from "@/lib/validation";
 import { DEFAULT_SOUND, type SoundSettings } from "@/game/audio/system";
 import { QUALITIES, type Quality } from "@/game/render/quality";
 import type { CameraMode } from "@/game/render/world";
+import { isAllowed, TUNABLE_KEYS, type TunedValues } from "@/game/core/tuning";
 
 export interface Choices {
   car: CarId;
@@ -49,6 +51,7 @@ const BESTS = "touge:bests";
 const PLAYER = "touge:player";
 const PENDING = "touge:pending-name";
 const SOUND = "touge:sound";
+const TUNING = "touge:tuning";
 
 export function createStorage(backend: () => Backend = () => window.localStorage) {
   // Storage can be blocked or full. The game then just forgets.
@@ -97,6 +100,17 @@ export function createStorage(backend: () => Backend = () => window.localStorage
     };
   };
 
+  /** The player's handling tune; missing or out-of-range values are left out. */
+  const loadTuning = (): TunedValues => {
+    const saved = readObject(TUNING);
+    const values: TunedValues = {};
+    for (const key of TUNABLE_KEYS) {
+      const value = saved[key];
+      if (isAllowed(key, value)) values[key] = value;
+    }
+    return values;
+  };
+
   /** Null if there is none, or it was set on an older version of the track. */
   const loadBest = (
     course: CourseId,
@@ -114,6 +128,8 @@ export function createStorage(backend: () => Backend = () => window.localStorage
   return {
     loadSound,
     saveSound: (settings: SoundSettings) => write(SOUND, JSON.stringify(settings)),
+    loadTuning,
+    saveTuning: (values: TunedValues) => write(TUNING, JSON.stringify(values)),
     loadChoices,
     saveChoices(changes: Partial<Choices>) {
       write(CHOICES, JSON.stringify({ ...loadChoices(), ...changes }));

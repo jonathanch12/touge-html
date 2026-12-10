@@ -127,7 +127,7 @@ export const openApiDocument = {
       post: {
         tags: ["Players"],
         summary: "Claim a name",
-        description: `1 to ${NAME_MAX_LENGTH} letters, numbers or spaces; spaces at the ends are removed and capitals are ignored when comparing. A name with no records that has been inactive for ${INACTIVE_DAYS} days is free again. The recovery code is shown only in this response.
+        description: `1 to ${NAME_MAX_LENGTH} letters, numbers or spaces; spaces at the ends are removed and capitals are ignored when comparing. Offensive names are refused. A name with no records that has been inactive for ${INACTIVE_DAYS} days is free again. The recovery code is shown only in this response.
 
 ${limit("claimName", "address")}`,
         requestBody: body("NameClaim"),
@@ -135,6 +135,7 @@ ${limit("claimName", "address")}`,
           201: ok("Name claimed.", "Credentials", cookieHeader),
           ...errors(
             "invalid_name",
+            "name_not_allowed",
             "invalid_request",
             "name_taken",
             "already_registered",

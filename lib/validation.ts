@@ -1,4 +1,5 @@
 /** Input rules shared by the browser and the server. */
+import { isNameAllowed } from "./name-filter";
 
 export const NAME_MAX_LENGTH = 6;
 const NAME_PATTERN = new RegExp(`^[A-Za-z0-9 ]{1,${NAME_MAX_LENGTH}}$`);
@@ -46,5 +47,6 @@ export function nameProblem(input: string): string | null {
     return `Use at most ${NAME_MAX_LENGTH} characters.`;
   }
   if (!normaliseName(name)) return "Use only letters, numbers and spaces.";
+  if (!isNameAllowed(name)) return "That name is not allowed. Choose another.";
   return null;
 }

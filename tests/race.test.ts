@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createCar, NO_INPUT, speedOf, stepCar } from "@/game/core/car";
 import { resolveRails } from "@/game/core/collision";
-import { DEFAULT_HANDLING as handling } from "@/game/core/handling";
+import { courseHandling, DEFAULT_HANDLING as handling } from "@/game/core/handling";
 import {
   COUNTDOWN_STEPS,
   createSession,
@@ -50,7 +50,7 @@ describe("timing", () => {
 
   it.each(runs)("can be completed: %s %s", (course, direction) => {
     const session = createSession(buildTrack(TRACKS[course], direction));
-    const { hits, topSpeed } = drive(session);
+    const { hits, topSpeed } = drive(session, courseHandling(course));
     const result = getResult(session)!;
     console.log(
       course,

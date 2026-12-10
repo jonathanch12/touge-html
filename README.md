@@ -53,6 +53,8 @@ Needed for database work and its tests. With PostgreSQL running:
 | `npm run db:seed` | Replace the test records (local databases only) |
 | `npm run db:reset -- <course>` | Count one course's records, both directions; add `--yes` to delete them |
 | `npm run db:reset -- --all` | The same for all twelve leaderboards |
+| `npm run db:remove-player -- <name>` | Count a player's records; add `--yes` to delete the player and their records |
+| `npm run db:remove-player -- --flagged` | List claimed names that the offensive name filter would refuse |
 
 The course names are `lake-haruna`, `haruna`, `asagiri`, `hazaka`, `peak-drome` and
 `peninsula`.
@@ -76,9 +78,12 @@ document itself is at `/api/openapi`. "Try it out" writes to your database.
 | Camera: rotating or fixed | C |
 | Car lights off or on (night only) | L |
 
-In development builds, the **Tuning** button changes handling values while driving.
-"Copy values" puts them on the clipboard; to keep them, paste them into
-`game/core/handling.ts`.
+**Tuning** in the pause menu (Esc) changes handling values. Players can change
+every value except top speed (`maxSpeed`) and `acceleration`, which are locked and
+set per course (Peak Drome and Peninsula: 57 m/s, about 200 km/h; the others:
+52 m/s, about 180 km/h). The tune is saved in the browser. In development builds,
+**Copy** puts the values on the clipboard; to make them the defaults, paste
+them into `game/core/handling.ts`.
 
 ## Technical details
 
@@ -220,6 +225,11 @@ Request and response formats and error codes are in Swagger UI. The description 
 - A submission runs in one transaction with a lock per leaderboard, so simultaneous
   finishes cannot leave more than 100 records
 - A name with no records is freed after 30 days of inactivity, when someone else claims it
+- Offensive names are refused by a word filter (`lib/name-filter.ts`) in the browser and
+  on the server. It reads digits as look-alike letters and ignores spaces, capitals and
+  repeated letters. Short words that hide inside ordinary ones ("ass" in "class") are
+  blocked only as the whole name. Names it misses are removed by hand with
+  `npm run db:remove-player`
 - Errors are JSON with a `code` and `message`; an unreachable database gives `503`
 
 ### Anti-cheat
@@ -232,9 +242,37 @@ Request and response formats and error codes are in Swagger UI. The description 
 This stops casual cheating only. The minimum times reject impossible runs, not merely
 unlikely ones.
 
+### Secrets
+- The only secret is `DATABASE_URL`, read on the server only. It is in `.env.local`, which
+  Git ignores; `.env.example` lists the variable with placeholder values
+- `lib/server/db.ts` imports `server-only`, so the build fails if browser code ever imports
+  the database module
+- No secret uses the `NEXT_PUBLIC_` prefix, which would copy it into the browser bundle
+
 ## CHANGELOG
 
 Newest first.
+
+### 0.11.2 (10 December 2026): Player tuning and faster loops
+- Players can tune handling from a Tuning page in the pause menu: every value except
+  top speed and acceleration, which are locked and set per course. The tune is saved in
+  the browser. The floating development Tuning button is gone
+- Peak Drome and Peninsula: top speed raised to 57 m/s (about 200 km/h, at most
+  205 km/h); the other courses are unchanged (about 180 km/h)
+- Minimum valid section times on the server follow each course's own top speed
+- Existing Peak Drome and Peninsula records were driven at the old top speed and are
+  not cleared
+
+### 0.11.1 (10 December 2026): Name filter and security check
+- Offensive names are refused, in the name form and by `POST /api/players` (new error
+  code `name_not_allowed`)
+- A name saved offline by an older version and refused when finally claimed asks for a
+  new name, with its own message
+- New `npm run db:remove-player` to remove a player by hand, and to list claimed names
+  the filter would refuse
+- Security check: no secret in the Git history, the tracked files or the browser bundle;
+  no known vulnerable dependencies (`npm audit`)
+- The database module is marked `server-only` (new dependency `server-only`)
 
 ### 0.11.0 (9 December 2026): Peak Drome and Peninsula
 - Two new one-lap loop courses, each in both directions (clockwise and counter-clockwise)

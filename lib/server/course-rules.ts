@@ -1,5 +1,5 @@
 /** What the server needs to know about a course and direction to accept a run. */
-import { DEFAULT_HANDLING } from "@/game/core/handling";
+import { courseLocked } from "@/game/core/handling";
 import { shortestSections } from "@/game/track/check";
 import { buildTrack } from "@/game/track/track";
 import type { CourseId, DirectionId } from "@/lib/courses";
@@ -30,7 +30,7 @@ export function courseRules(course: CourseId, direction: DirectionId): CourseRul
     rules = {
       trackRevision: track.revision,
       minimumSectionMs: shortestSections(track).map((metres) =>
-        Math.floor((metres / DEFAULT_HANDLING.maxSpeed) * 1000 * MARGIN),
+        Math.floor((metres / courseLocked(course).maxSpeed) * 1000 * MARGIN),
       ),
     };
     cache.set(key, rules);

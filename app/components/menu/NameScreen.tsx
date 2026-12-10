@@ -8,6 +8,9 @@ function reason(identity: Identity): string | null {
   if (identity.takenName) {
     return `Someone else claimed "${identity.takenName}" first. Choose another name.`;
   }
+  if (identity.refusedName) {
+    return `"${identity.refusedName}" is not allowed as a name. Choose another name.`;
+  }
   if (identity.lostName) {
     return `"${identity.lostName}" is no longer registered in this browser. Enter a name, or restore it with your recovery code.`;
   }

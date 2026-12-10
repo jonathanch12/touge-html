@@ -1,4 +1,6 @@
 /** The only module that opens database connections. */
+// a build error if browser code ever imports this module
+import "server-only";
 import pg from "pg";
 import { ApiError } from "./errors";
 

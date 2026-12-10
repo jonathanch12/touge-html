@@ -14,13 +14,15 @@
     "format:check": "prettier --check .",
     "db:migrate": "node db/scripts/migrate.mts",
     "db:reset": "node db/scripts/reset.mts",
-    "db:seed": "node db/scripts/seed.mts"
+    "db:seed": "node db/scripts/seed.mts",
+    "db:remove-player": "node db/scripts/remove-player.mts"
   },
   "dependencies": {
     "next": "16.5.0",
     "pg": "^8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
     "swagger-ui-dist": "^5.36.0"
   },
   "devDependencies": {

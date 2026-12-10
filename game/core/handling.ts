@@ -1,7 +1,9 @@
+import type { CourseId } from "../../lib/courses";
+
 /**
  * Handling values shared by all cars (cars differ in looks only).
  * Units are metres, seconds and radians.
- * Changing these after release affects every leaderboard.
+ * Changing the locked values after release affects the leaderboards.
  */
 export interface Handling {
   maxSpeed: number;
@@ -55,10 +57,36 @@ export const DEFAULT_HANDLING: Readonly<Handling> = Object.freeze({
   railAcceleration: 0.5,
 });
 
-/** Slider ranges for the developer tuning panel. */
-export const HANDLING_RANGES: Record<keyof Handling, [number, number, number]> = {
-  maxSpeed: [20, 80, 1],
-  acceleration: [5, 40, 0.5],
+/**
+ * Set by the game, never by the player: they decide how fast a course can be
+ * driven, and the server's minimum valid times are worked out from them.
+ */
+export const LOCKED_HANDLING = ["maxSpeed", "acceleration"] as const;
+export type LockedKey = (typeof LOCKED_HANDLING)[number];
+export type TunableKey = Exclude<keyof Handling, LockedKey>;
+
+/** Courses with a higher top speed than the default (metres per second). */
+const COURSE_TOP_SPEED: Partial<Record<CourseId, number>> = {
+  // 57 m/s is 205.2 km/h at most; about 200 km/h on a long straight.
+  "peak-drome": 57,
+  peninsula: 57,
+};
+
+/** The locked values for a course. */
+export function courseLocked(course: CourseId): Pick<Handling, LockedKey> {
+  return {
+    maxSpeed: COURSE_TOP_SPEED[course] ?? DEFAULT_HANDLING.maxSpeed,
+    acceleration: DEFAULT_HANDLING.acceleration,
+  };
+}
+
+/** Default handling for a course, before any player tuning. */
+export function courseHandling(course: CourseId): Handling {
+  return { ...DEFAULT_HANDLING, ...courseLocked(course) };
+}
+
+/** Slider ranges for the tuning panel: min, max and step. */
+export const HANDLING_RANGES: Record<TunableKey, [number, number, number]> = {
   braking: [10, 60, 1],
   reverseAcceleration: [2, 20, 0.5],
   maxReverseSpeed: [4, 25, 1],

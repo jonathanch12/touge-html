@@ -9,7 +9,7 @@ export type Identity =
   | { status: "unknown" }
   | { status: "registered"; name: string }
   /** A name is needed. The extra fields say why a previous one no longer works. */
-  | { status: "none"; lostName?: string; takenName?: string }
+  | { status: "none"; lostName?: string; takenName?: string; refusedName?: string }
   /** The server cannot be reached. `pending` means the name is not claimed yet. */
   | { status: "offline"; name: string | null; pending: boolean };
 
@@ -72,9 +72,14 @@ export function createIdentityStore(server: Api, saved: GameStorage) {
     }
     const claim = await server.claim(pending);
     if (claim.ok) return registered(claim.data.name, claim.data);
-    if (claim.code === "name_taken" || claim.code === "invalid_name") {
+    if (claim.code === "name_taken") {
       saved.savePendingName(null);
       return set({ identity: { status: "none", takenName: pending } });
+    }
+    // saved offline by an older version with looser rules
+    if (claim.code === "invalid_name" || claim.code === "name_not_allowed") {
+      saved.savePendingName(null);
+      return set({ identity: { status: "none", refusedName: pending } });
     }
     offline();
   }

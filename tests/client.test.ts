@@ -101,6 +101,7 @@ describe("local storage", () => {
     expect(nameProblem("  ")).toBe("Enter a name.");
     expect(nameProblem("toolong1")).toMatch("at most 6");
     expect(nameProblem("a_b")).toMatch("letters, numbers and spaces");
+    expect(nameProblem("5h1t")).toMatch("not allowed");
     expect(nameProblem(" Taku ")).toBeNull();
   });
 });
@@ -209,6 +210,13 @@ describe.skipIf(!url)("player and runs in the browser", () => {
 
     player.state.online = true;
     expect(await player.store.refresh()).toEqual({ status: "none", takenName: "Taku" });
+    expect(player.storage.loadPendingName()).toBeNull();
+  });
+
+  it("asks for another name if an offline one saved by an older version is refused", async () => {
+    const player = browser();
+    player.storage.savePendingName("fuck");
+    expect(await player.store.refresh()).toEqual({ status: "none", refusedName: "fuck" });
     expect(player.storage.loadPendingName()).toBeNull();
   });
 

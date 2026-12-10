@@ -2,6 +2,7 @@
 export const API_ERRORS = {
   invalid_request: [400, "The request is not valid."],
   invalid_name: [400, "Names are 1 to 6 letters, numbers or spaces."],
+  name_not_allowed: [400, "That name is not allowed. Choose another."],
   not_registered: [401, "No player name is registered in this browser."],
   not_found: [404, "No such leaderboard."],
   invalid_recovery_code: [404, "That recovery code is not valid."],

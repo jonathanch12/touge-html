@@ -18,7 +18,7 @@ results and online leaderboards, five cars, day and night looks, a graphics sett
 | Sound | Web Audio API, generated in code |
 | API documentation | OpenAPI 3 with Swagger UI |
 | Tests, lint, format | Vitest, ESLint, Prettier |
-| Database | PostgreSQL with `pg`: local first, Supabase later |
+| Database | PostgreSQL with `pg`: hosted on Aiven, or a local PostgreSQL |
 | Hosting (planned) | Vercel |
 
 ## Setup and run
@@ -41,11 +41,27 @@ npm run dev        # http://localhost:3000
 
 ### Database
 
-Needed for database work and its tests. With PostgreSQL running:
+Needed for saved times and names, and for the database tests. The game uses a hosted
+PostgreSQL database (Aiven) or a local one; the tests always use a local one.
 
-1. Create two empty databases, `touge` and `touge_test`
-2. Copy `.env.example` to `.env.local` and fill in the values. Never commit `.env.local`
-3. Run `npm run db:migrate`
+1. Copy `.env.example` to `.env.local` and fill in the values. Never commit `.env.local`
+2. Run `npm run db:migrate`
+
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | The database the game and the `db:` scripts use |
+| `AIVEN_CA_CERT` | Hosted database only: the CA certificate from the Aiven console, so the connection is encrypted and the server is checked. Put the PEM on one line, with `\n` where its line breaks were. Not used for `localhost` |
+| `TEST_DATABASE_URL` | The tests' database. Its name must end in `_test`. Default: `DATABASE_URL` with `_test` added |
+
+**Local only:** with PostgreSQL running, create two empty databases, `touge` and
+`touge_test`, and point `DATABASE_URL` at `touge`.
+
+**Aiven:** set `DATABASE_URL` to the service URI (it ends in `?sslmode=require`) and
+`AIVEN_CA_CERT` to the certificate. Also set `TEST_DATABASE_URL` to a local `touge_test`:
+the tests drop and create schemas, and do not use the certificate.
+
+With `DATABASE_URL` on Aiven, `db:reset` and `db:remove-player` change the hosted
+database.
 
 | Command | Purpose |
 |---|---|
@@ -174,8 +190,8 @@ One file serves both directions.
 | Haruna | Point to point | 3.9 km | 1:51 |
 | Asagiri | Point to point | 4.0 km | 1:45 |
 | Hazaka | Point to point | 3.2 km | 1:55 |
-| Peak Drome | Loop, 1 lap | 7.5 km | 3:07 |
-| Peninsula | Loop, 1 lap | 6.9 km | 2:55 |
+| Peak Drome | Loop, 1 lap | 7.5 km | 2:52 |
+| Peninsula | Loop, 1 lap | 6.9 km | 2:41 |
 
 ### Track editor
 In development, open <http://localhost:3000/editor>. It draws and adjusts roads, places
@@ -205,6 +221,13 @@ policies, so only the table owner (the game's server) can read or write.
 
 Schema changes go in a new file in `db/migrations/`. Course, car and direction names are
 listed in `lib/courses.ts` and in the database constraints.
+
+The server (`lib/server/db.ts`) and the `db:` scripts (`db/scripts/connection.mts`) build
+their connection the same way, in `lib/server/connection-config.ts`. A local database is
+used as its URL says. A hosted one, when `AIVEN_CA_CERT` is set, is reached over TLS that
+checks the server against that certificate; `sslmode` is then removed from the URL,
+because `pg` would let it replace these settings. Without the certificate, the URL's
+`sslmode` applies unchanged.
 
 ### API
 
@@ -243,8 +266,10 @@ This stops casual cheating only. The minimum times reject impossible runs, not m
 unlikely ones.
 
 ### Secrets
-- The only secret is `DATABASE_URL`, read on the server only. It is in `.env.local`, which
-  Git ignores; `.env.example` lists the variable with placeholder values
+- The secrets are `DATABASE_URL` and `TEST_DATABASE_URL`, read on the server and by the
+  scripts only. `AIVEN_CA_CERT` is not secret but is kept with them. They are in
+  `.env.local`, which Git ignores; `.env.example` lists the variables with placeholder
+  values
 - `lib/server/db.ts` imports `server-only`, so the build fails if browser code ever imports
   the database module
 - No secret uses the `NEXT_PUBLIC_` prefix, which would copy it into the browser bundle
@@ -252,6 +277,18 @@ unlikely ones.
 ## CHANGELOG
 
 Newest first.
+
+### 0.11.3 (11 December 2026): Hosted database on Aiven
+- The game can use a hosted PostgreSQL database on Aiven. It replaces Supabase as the
+  planned production database. The game itself is not deployed yet
+- New optional variable `AIVEN_CA_CERT`: Aiven's CA certificate, used to encrypt the
+  connection and check the server
+- Fixed: the API could not connect to Aiven ("self-signed certificate in certificate
+  chain"). Only the scripts read the certificate; the server and the scripts now share
+  one connection setup (`lib/server/connection-config.ts`)
+- A local database never uses the certificate, even when it is set
+- Setup explains `TEST_DATABASE_URL`, which keeps the tests on a local database
+- Test autopilot times for Peak Drome and Peninsula updated to the 0.11.2 top speed
 
 ### 0.11.2 (10 December 2026): Player tuning and faster loops
 - Players can tune handling from a Tuning page in the pause menu: every value except

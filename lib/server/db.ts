@@ -2,6 +2,7 @@
 // a build error if browser code ever imports this module
 import "server-only";
 import pg from "pg";
+import { connectionConfig } from "./connection-config";
 import { ApiError } from "./errors";
 
 // kept on globalThis so development reloads do not open a new pool each time
@@ -15,7 +16,7 @@ function pool(): pg.Pool {
     throw new ApiError("database_unavailable");
   }
   const created = new pg.Pool({
-    connectionString,
+    ...connectionConfig(connectionString),
     max: 5,
     connectionTimeoutMillis: 5000,
     statement_timeout: 5000,

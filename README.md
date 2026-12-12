@@ -1,13 +1,96 @@
 # Touge HTML
 
-A top-down 2D, cartoon-style time attack racing game for the browser.
+A top-down 2D, cartoon-style time attack racing game for the browser. Drift down mountain
+passes against the clock and put your name on the online leaderboards.
+
+**Play online:** _[live link to be added]_
 
 > **Unofficial fan project.** Inspired by the touge racing genre and the Initial D series.
 > It is not affiliated with or endorsed by any rights holder, and uses no official art,
 > music, logos or badges.
 
-**Status:** in development. All six courses are playable in both directions, with menus,
-results and online leaderboards, five cars, day and night looks, a graphics setting and sound.
+## About the game
+
+You drive alone against the clock. Pick a car, a course, a direction and day or night, then
+set the fastest time you can. Every course has its own top 100 for each direction.
+
+- **Six courses**, each playable in both directions, from a gentle lakeside loop to a pass
+  packed with sharp corners
+- **Five cars** with their own looks and engine sounds. They all drive the same, so the time
+  is down to the driver
+- **Arcade drifting:** pull the handbrake to break the tyres loose, with smoke and skid marks
+- **Day or night**, with headlights, tail lights and roadside reflectors after dark
+- **Online leaderboards** with no account or password: just claim a name
+- **Runs in the browser** on a keyboard, with three graphics levels for slower computers
+
+## How to play
+
+1. Press **START** on the home menu
+2. Enter a name (first visit only) and keep the recovery code you are shown
+3. Choose a car, then a course, direction and time of day
+4. Wait for **3, 2, 1, GO** and drive to the finish
+5. See your total and section times, and your rank if the run made the top 100
+
+### Controls
+
+| Action | Keys |
+|---|---|
+| Accelerate | W or Up |
+| Brake / reverse | S or Down |
+| Steer | A, D or Left, Right |
+| Handbrake (drift) | Space |
+| Restart | R |
+| Pause | Esc |
+| Camera: rotating or fixed | C |
+| Car lights off or on (night only) | L |
+
+### Things to know
+
+- **Guardrails** do no damage, but a hit cuts your speed and weakens acceleration for half a
+  second
+- **Wrong way** driving earns no progress, and the game warns you
+- **Blind attack:** at night, press L to switch your lights off. Your brake lights still work
+- The game pauses by itself when you switch to another tab
+
+## Courses
+
+| Course | Difficulty | Format | Length | Timed sections |
+|---|---|---|---|---|
+| Lake Haruna | Very Easy | Loop, 2 laps | 1.9 km a lap | 2 (one per lap) |
+| Haruna | Easy | Point to point | 3.9 km | 3 |
+| Asagiri | Challenging | Point to point | 4.0 km | 3 |
+| Hazaka | Extreme | Point to point | 3.2 km | 3 |
+| Peak Drome | Hard | Loop, 1 lap | 7.5 km | 1 |
+| Peninsula | Moderate | Loop, 1 lap | 6.9 km | 1 |
+
+Loops are driven clockwise or counter-clockwise, and point-to-point courses forward or
+reverse. Top speed is about 200 km/h on Peak Drome and Peninsula, and about 180 km/h on the
+other four.
+
+**Cars:** 86, RC7, RD7, 32 BN and GC.
+
+## Leaderboards
+
+- Twelve leaderboards, one for each course and direction, holding up to 100 times each
+- One place per player on each: only a faster run replaces your time
+- All cars, day and night, and any handling tune share the same leaderboard
+- Names are 1 to 6 letters, numbers or spaces, must be free (capitals are ignored), and
+  cannot be changed. Offensive names are refused
+- The **recovery code** restores your name on another browser or after clearing cookies. You
+  get a new code each time you use it
+- A name with no times on any leaderboard is freed after 30 days of inactivity
+- If the server cannot be reached you can still race, but the time may not be saved
+
+## Settings
+
+| Setting | Where | What it does |
+|---|---|---|
+| Graphics: Low, Medium, Max | Course screen or pause menu | Looks only. Use Low on a slow computer |
+| Camera: rotating or fixed | Course screen, or C | Follows your direction of travel, or stays still |
+| Sound: mute and volume | Menus, leaderboard page, pause menu | All sounds are generated in code |
+| Tuning | Pause menu | Changes braking, grip, steering, drifting and the guardrail penalty. Top speed and acceleration are locked |
+
+Settings, last choices and personal bests are saved in your browser.
 
 ## Tech stack
 
@@ -19,9 +102,9 @@ results and online leaderboards, five cars, day and night looks, a graphics sett
 | API documentation | OpenAPI 3 with Swagger UI |
 | Tests, lint, format | Vitest, ESLint, Prettier |
 | Database | PostgreSQL with `pg`: hosted on Aiven, or a local PostgreSQL |
-| Hosting (planned) | Vercel |
+| Hosting | Vercel |
 
-## Setup and run
+## Run it locally
 
 Requires Node.js 22.18 or newer. The game runs without a database, but times and names
 are then not saved.
@@ -81,25 +164,16 @@ Database tests are skipped when no database is configured.
 With the app running, open <http://localhost:3000/api-docs> for Swagger UI. The OpenAPI
 document itself is at `/api/openapi`. "Try it out" writes to your database.
 
-## Controls
+## Deployment
 
-| Action | Keys |
-|---|---|
-| Accelerate | W or Up |
-| Brake / reverse | S or Down |
-| Steer | A, D or Left, Right |
-| Handbrake (drift) | Space |
-| Restart | R |
-| Pause | Esc |
-| Camera: rotating or fixed | C |
-| Car lights off or on (night only) | L |
+The app is hosted on Vercel and its database on Aiven.
 
-**Tuning** in the pause menu (Esc) changes handling values. Players can change
-every value except top speed (`maxSpeed`) and `acceleration`, which are locked and
-set per course (Peak Drome and Peninsula: 57 m/s, about 200 km/h; the others:
-52 m/s, about 180 km/h). The tune is saved in the browser. In development builds,
-**Copy** puts the values on the clipboard; to make them the defaults, paste
-them into `game/core/handling.ts`.
+- Set `DATABASE_URL` and `AIVEN_CA_CERT` in the Vercel project settings, in the formats
+  above. `TEST_DATABASE_URL` is not needed there
+- When a change adds a migration, run `npm run db:migrate` against the hosted database
+- `/api-docs` is served on the live site too, and "Try it out" writes to the live database
+- The `db:` scripts act on whichever database `DATABASE_URL` names. With the hosted one,
+  that is the live game's data
 
 ## Technical details
 
@@ -136,6 +210,12 @@ sideways part, and the handbrake lowers grip to start a drift. All cars share on
 values. The car collides with the guardrails as two circles (front and rear). An impact
 cuts speed once, then acceleration is reduced for 500 ms. Contact during that time
 restarts the timer without another speed cut.
+
+Players can change every handling value from the pause menu except top speed (`maxSpeed`)
+and `acceleration`, which are locked and set per course (Peak Drome and Peninsula:
+57 m/s, the others: 52 m/s). The tune is saved in the browser. In development builds,
+**Copy** puts the values on the clipboard; to make them the defaults, paste them into
+`game/core/handling.ts`.
 
 ### Art
 All art is original and drawn in code; there are no image files.
@@ -277,6 +357,12 @@ unlikely ones.
 ## CHANGELOG
 
 Newest first.
+
+### 1.0.0 (12 December 2026): First release
+- The game is live on Vercel, with its database on Aiven
+- Six courses in both directions, five cars, day and night, twelve online leaderboards,
+  handling tuning, three graphics levels and sound
+- README rewritten around the game, with a section on deployment
 
 ### 0.11.3 (11 December 2026): Hosted database on Aiven
 - The game can use a hosted PostgreSQL database on Aiven. It replaces Supabase as the

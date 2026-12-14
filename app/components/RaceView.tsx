@@ -9,9 +9,10 @@ import { nextQuality, QUALITY_LABELS, type Quality } from "@/game/render/quality
 import type { CameraMode } from "@/game/render/world";
 import type { Track } from "@/game/track/track";
 import { api } from "@/lib/client/api";
+import { bestFor, bestLabels, LOADING, type BestState } from "@/lib/client/bests";
 import type { IdentityStore } from "@/lib/client/identity";
 import { saveRun, startTicket, type SaveStatus, type Ticket } from "@/lib/client/run";
-import type { Best, GameStorage } from "@/lib/client/storage";
+import type { GameStorage } from "@/lib/client/storage";
 import type { CarId, CourseId, DirectionId, TimeOfDay } from "@/lib/courses";
 import ResultsPanel from "./ResultsPanel";
 import SoundControl from "./SoundControl";
@@ -47,7 +48,6 @@ interface Props {
 
 interface Finish {
   result: Result;
-  previousBest: Best | null;
   save: SaveStatus;
 }
 
@@ -63,6 +63,7 @@ export default function RaceView(props: Props) {
     result: null,
   });
   const [finish, setFinish] = useState<Finish | null>(null);
+  const [best, setBest] = useState<BestState>(LOADING);
   // the tuning page of the pause menu
   const [tuningOpen, setTuningOpen] = useState(false);
 
@@ -72,6 +73,15 @@ export default function RaceView(props: Props) {
     let ticket: Promise<Ticket>;
     // counts runs, so a slow answer is not shown against a later one
     let run = 0;
+    // likewise for the best time: only the newest answer counts
+    let asked = 0;
+    const loadBest = async () => {
+      const request = ++asked;
+      const next = bestFor(await api.bests(), course, direction);
+      if (request !== asked) return;
+      setBest(next);
+      race.setPersonalBest(bestLabels(next).time);
+    };
 
     prepareTuning(course, storage.loadTuning());
     const race = createRace({
@@ -97,25 +107,25 @@ export default function RaceView(props: Props) {
         run++;
         setFinish(null);
         ticket = startTicket(api, identity, board, track.revision);
+        // after the ticket, which claims a name still waiting to be claimed
+        void ticket.then(loadBest);
       },
       onFinish: async (result) => {
         const finished = run;
-        const previousBest = storage.recordRun(course, direction, {
-          revision: track.revision,
-          ...result,
-        });
-        setFinish({ result, previousBest, save: { state: "saving" } });
+        setFinish({ result, save: { state: "saving" } });
         // sent even if the player has already moved on
         const save = await saveRun(api, identity, board, await ticket, {
           car,
           timeOfDay,
           ...result,
         });
-        if (finished === run) setFinish({ result, previousBest, save });
+        void loadBest();
+        if (finished === run) setFinish({ result, save });
       },
     });
     raceRef.current = race;
     return () => {
+      asked++;
       race.destroy();
       raceRef.current = null;
     };
@@ -181,6 +191,7 @@ export default function RaceView(props: Props) {
         <>
           <ResultsPanel
             {...finish}
+            best={best}
             sectionName={setup.track.closed ? "Lap" : "Section"}
             onRetry={() => raceRef.current?.restart()}
             onChangeCourse={props.onChangeCourse}

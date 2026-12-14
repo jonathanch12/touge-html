@@ -1,6 +1,6 @@
 /**
- * What the browser remembers: last choices, personal bests, the handling tune
- * and the player name.
+ * What the browser remembers: last choices, sound, the handling tune and the
+ * player name. Best times come from the server.
  * The secret key is not here; it is in a cookie that scripts cannot read.
  */
 import {
@@ -37,17 +37,9 @@ export const DEFAULT_CHOICES: Choices = {
   quality: "max",
 };
 
-export interface Best {
-  /** Track revision the time was driven on. */
-  revision: number;
-  totalMs: number;
-  sectionMs: number[];
-}
-
 type Backend = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
 const CHOICES = "touge:choices";
-const BESTS = "touge:bests";
 const PLAYER = "touge:player";
 const PENDING = "touge:pending-name";
 const SOUND = "touge:sound";
@@ -111,20 +103,6 @@ export function createStorage(backend: () => Backend = () => window.localStorage
     return values;
   };
 
-  /** Null if there is none, or it was set on an older version of the track. */
-  const loadBest = (
-    course: CourseId,
-    direction: DirectionId,
-    revision: number,
-  ): Best | null => {
-    const best = readObject(BESTS)[`${course}:${direction}`] as Best | undefined;
-    const valid =
-      best?.revision === revision &&
-      Number.isFinite(best.totalMs) &&
-      Array.isArray(best.sectionMs);
-    return valid ? best : null;
-  };
-
   return {
     loadSound,
     saveSound: (settings: SoundSettings) => write(SOUND, JSON.stringify(settings)),
@@ -133,18 +111,6 @@ export function createStorage(backend: () => Backend = () => window.localStorage
     loadChoices,
     saveChoices(changes: Partial<Choices>) {
       write(CHOICES, JSON.stringify({ ...loadChoices(), ...changes }));
-    },
-    loadBest,
-    /** Saves the run if it is the fastest so far, and returns the best before it. */
-    recordRun(course: CourseId, direction: DirectionId, run: Best): Best | null {
-      const previous = loadBest(course, direction, run.revision);
-      if (!previous || run.totalMs < previous.totalMs) {
-        write(
-          BESTS,
-          JSON.stringify({ ...readObject(BESTS), [`${course}:${direction}`]: run }),
-        );
-      }
-      return previous;
     },
     /** The name this browser last had registered. */
     loadPlayerName: () => normaliseName(read(PLAYER)),

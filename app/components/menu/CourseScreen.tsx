@@ -1,21 +1,35 @@
+import { useEffect, useState } from "react";
 import { COURSE_INFO, directionLabel, TIME_OF_DAY_LABELS } from "@/lib/catalog";
-import type { Choices, GameStorage } from "@/lib/client/storage";
+import { api } from "@/lib/client/api";
+import { bestFor, bestLabels, LOADING, type BestState } from "@/lib/client/bests";
+import type { Choices } from "@/lib/client/storage";
 import { COURSES, DIRECTIONS, TIMES_OF_DAY } from "@/lib/courses";
-import { formatTime } from "@/game/render/format";
 import { QUALITIES, QUALITY_LABELS } from "@/game/render/quality";
-import { TRACKS } from "@/tracks";
 import { Choice, LINK, PRIMARY, Screen } from "../ui";
 
 export default function CourseScreen(props: {
   choices: Choices;
-  storage: GameStorage;
   onChange: (changes: Partial<Choices>) => void;
   onRace: () => void;
   onBack: () => void;
 }) {
   const { course, direction, timeOfDay, camera, quality } = props.choices;
-  const track = TRACKS[course];
-  const best = props.storage.loadBest(course, direction, track.revision);
+  const board = `${course}:${direction}`;
+  const [fetched, setFetched] = useState<{ board: string; best: BestState }>();
+
+  // Asked again for each leaderboard looked at, as the leaderboard page does.
+  useEffect(() => {
+    let current = true;
+    api.bests().then((answer) => {
+      if (!current) return;
+      const best = bestFor(answer, course, direction);
+      setFetched({ board: `${course}:${direction}`, best });
+    });
+    return () => {
+      current = false;
+    };
+  }, [course, direction]);
+  const shown = bestLabels(fetched?.board === board ? fetched.best : LOADING);
 
   return (
     <Screen title="Choose your course">
@@ -74,9 +88,10 @@ export default function CourseScreen(props: {
         </p>
       )}
 
-      <p className="text-sm text-slate-300">
-        Your best: {best ? formatTime(best.totalMs) : "none yet"}
-      </p>
+      <div className="text-center text-sm text-slate-300" aria-live="polite">
+        <p>Your best: {shown.time}</p>
+        <p>Car: {shown.car}</p>
+      </div>
       <button className={PRIMARY} onClick={props.onRace}>
         Race
       </button>

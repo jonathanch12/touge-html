@@ -90,7 +90,8 @@ other four.
 | Sound: mute and volume | Menus, leaderboard page, pause menu | All sounds are generated in code |
 | Tuning | Pause menu | Changes braking, grip, steering, drifting and the guardrail penalty. Top speed and acceleration are locked |
 
-Settings, last choices and personal bests are saved in your browser.
+Settings and last choices are saved in your browser. Your best times are your leaderboard
+records.
 
 ## Tech stack
 
@@ -195,8 +196,10 @@ separate page at `/leaderboard`.
 - A run token is requested as each countdown starts, and the time is sent at the finish
 - Without a server the game stays playable. A name chosen offline is claimed when the
   connection returns, if it is still free
-- The browser's local storage keeps the last choices, personal bests (cleared when a track
-  changes) and the player name. The secret key stays in a cookie scripts cannot read
+- The browser's local storage keeps the last choices and the player name. The secret key
+  stays in a cookie scripts cannot read
+- Best times are read from the leaderboard records, so a time outside the top 100 is not
+  shown
 
 ### Game loop
 Physics runs at a fixed 60 steps per second. Drawing runs at the screen's refresh rate
@@ -315,6 +318,7 @@ because `pg` would let it replace these settings. Without the certificate, the U
 |---|---|
 | `POST /api/players` | Claim a name; set the cookie and return the recovery code |
 | `GET /api/players/me` | Return the returning player |
+| `GET /api/players/me/bests` | The player's own records |
 | `POST /api/players/recover` | Restore a name with its recovery code |
 | `POST /api/runs` | Issue a one-time token as a run starts |
 | `GET /api/leaderboard/[course]/[direction]?page=` | 10 records and the page count |
@@ -358,4 +362,4 @@ unlikely ones.
 
 The changelog of this project which covers recent updates and improvements can be seen in `CHANGELOG.md`.
 
-Current version: 1.1.0 (14 December 2026): Radar minimap
+Current version: 1.2.0 (14 December 2026): Personal bests and HUD layout

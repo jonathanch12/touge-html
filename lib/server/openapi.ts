@@ -112,7 +112,7 @@ export const openApiDocument = {
   openapi: "3.0.3",
   info: {
     title: "Touge HTML API",
-    version: "1.1.0",
+    version: "1.2.0",
     description: `Player names, run tokens and leaderboards for Touge HTML, an unofficial fan project.
 
 **Identity.** There are no accounts. Claiming or recovering a name sets the \`${COOKIE_NAME}\` cookie, which the browser then sends by itself, including from this page.
@@ -152,6 +152,19 @@ ${limit("claimName", "address")}`,
         security: cookieAuth,
         responses: {
           200: ok("The player.", "Player", cookieHeader),
+          ...errors("not_registered"),
+        },
+      },
+    },
+    "/api/players/me/bests": {
+      get: {
+        tags: ["Players"],
+        summary: "Get the player's best times",
+        description:
+          "The player's own leaderboard records, at most one for each course and direction. Does not count as activity.",
+        security: cookieAuth,
+        responses: {
+          200: ok("The records. Empty if there are none.", "PlayerBests"),
           ...errors("not_registered"),
         },
       },
@@ -248,6 +261,13 @@ ${limit("submitRun", "player")}`,
       }),
       NameClaim: object({ name }),
       Player: object({ name }),
+      PlayerBest: object({
+        course: choice(COURSES),
+        direction: choice(DIRECTIONS),
+        car: choice(CARS),
+        totalMs: time,
+      }),
+      PlayerBests: object({ bests: { type: "array", items: ref("PlayerBest") } }),
       Credentials: object({
         name,
         recoveryCode: { type: "string", example: "7K3M-Q9TD-0XWE-5HNB" },

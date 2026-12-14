@@ -3,11 +3,12 @@ import type { CourseId, DirectionId } from "@/lib/courses";
 import type { ApiErrorCode } from "@/lib/server/errors";
 import type {
   LeaderboardEntry,
+  PlayerBest,
   Submission,
   SubmissionResult,
 } from "@/lib/server/leaderboard";
 
-export type { LeaderboardEntry, Submission, SubmissionResult };
+export type { LeaderboardEntry, PlayerBest, Submission, SubmissionResult };
 
 const TIMEOUT_MS = 8000;
 
@@ -63,6 +64,7 @@ export function createApi(fetcher: typeof fetch = (...args) => fetch(...args)) {
 
   return {
     me: () => call<{ name: string }>("/api/players/me"),
+    bests: () => call<{ bests: PlayerBest[] }>("/api/players/me/bests"),
     claim: (name: string) => call<Credentials>("/api/players", { name }),
     recover: (recoveryCode: string) =>
       call<Credentials>("/api/players/recover", { recoveryCode }),

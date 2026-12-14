@@ -1,7 +1,7 @@
 /** Heads-up display, drawn on the canvas: details, times, minimap and speedometer. */
 import { GO_STEPS, sectionTimes, stepsToMs, type Session } from "../race/session";
 import { speedOf, STEPS_PER_SECOND } from "../core/car";
-import { formatTime } from "./format";
+import { formatDistance, formatTime } from "./format";
 import { drawMinimap } from "./minimap";
 import { PANEL } from "./theme";
 import type { Pose } from "./world";
@@ -12,6 +12,8 @@ export interface HudInfo {
   courseName: string;
   directionLabel: string;
   timeOfDay: "Day" | "Night";
+  /** Already worded: a time, "none" or why there is none to show. */
+  personalBest: string;
 }
 
 const DIAL_MAX = 220;
@@ -146,9 +148,10 @@ export function drawHud(
   const margin = 16;
 
   // Time attack details, top left.
-  panel(ctx, margin, margin, 250, 80);
+  panel(ctx, margin, margin, 250, 106);
   text(ctx, info.courseName, margin + 16, margin + 28, 24, YELLOW);
   text(ctx, `${info.directionLabel} · ${info.timeOfDay}`, margin + 16, margin + 58, 17);
+  text(ctx, `Personal Best: ${info.personalBest}`, margin + 16, margin + 84, 17);
 
   // Times, top centre.
   const sections = sectionTimes(session.splits);
@@ -181,13 +184,30 @@ export function drawHud(
     text(ctx, formatTime(ms), timeX + 95, y, 16, YELLOW, "right");
   });
 
-  const mapSize = 200;
-  drawMinimap(ctx, session.track, mapPose, w - margin - mapSize, margin, mapSize);
+  // Player and car, top right.
+  const playerX = w - margin - 210;
+  panel(ctx, playerX, margin, 210, 72);
+  text(ctx, info.playerName, playerX + 16, margin + 25, 24, YELLOW);
+  text(ctx, `Car: ${info.carName}`, playerX + 16, margin + 53, 17);
 
-  // Player and car, bottom left.
-  panel(ctx, margin, h - margin - 72, 210, 72);
-  text(ctx, info.playerName, margin + 16, h - margin - 47, 24, YELLOW);
-  text(ctx, `Car: ${info.carName}`, margin + 16, h - margin - 19, 17);
+  // Minimap, bottom left.
+  const mapSize = 200;
+  const mapY = h - margin - mapSize;
+  drawMinimap(ctx, session.track, mapPose, margin, mapY, mapSize);
+
+  // Distance to the finish, over all laps, centred above the minimap.
+  const toGo = session.track.sectionEnds[total - 1] - session.progress;
+  const mapMiddle = margin + mapSize / 2;
+  panel(ctx, mapMiddle - 70, mapY - 48, 140, 38);
+  text(
+    ctx,
+    `${formatDistance(toGo)} left`,
+    mapMiddle,
+    mapY - 29,
+    20,
+    "#ffffff",
+    "center",
+  );
 
   const radius = 95;
   drawSpeedometer(

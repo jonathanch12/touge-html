@@ -67,6 +67,23 @@ export async function readLeaderboard(
   };
 }
 
+export interface PlayerBest {
+  course: CourseId;
+  direction: DirectionId;
+  car: CarId;
+  totalMs: number;
+}
+
+/** A player has at most one record per leaderboard, so each row is a best time. */
+export async function readPlayerBests(playerId: string) {
+  const { rows } = await query<PlayerBest>(
+    `SELECT course, direction, car, total_ms AS "totalMs"
+     FROM records WHERE player_id = $1`,
+    [playerId],
+  );
+  return { bests: rows };
+}
+
 export interface Submission {
   token: string;
   car: CarId;

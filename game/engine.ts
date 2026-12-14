@@ -55,7 +55,8 @@ export interface RaceOptions {
 const MAX_FRAME = 0.25;
 
 export function createRace(options: RaceOptions) {
-  const { canvas, track, handling, hud } = options;
+  const { canvas, track, handling } = options;
+  let hud = options.hud;
   const ctx = canvas.getContext("2d")!;
   let quality = options.quality;
   const buildScene = () =>
@@ -211,6 +212,10 @@ export function createRace(options: RaceOptions) {
     setPaused,
     setCameraMode,
     setQuality,
+    /** The best time arrives from the server, after the race has begun. */
+    setPersonalBest(label: string) {
+      hud = { ...hud, personalBest: label };
+    },
     destroy() {
       cancelAnimationFrame(frame);
       observer.disconnect();

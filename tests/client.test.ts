@@ -5,10 +5,12 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import * as board from "@/app/api/leaderboard/[course]/[direction]/route";
 import * as me from "@/app/api/players/me/route";
+import * as bests from "@/app/api/players/me/bests/route";
 import * as recover from "@/app/api/players/recover/route";
 import * as players from "@/app/api/players/route";
 import * as runs from "@/app/api/runs/route";
 import { createApi } from "@/lib/client/api";
+import { bestFor, bestLabels } from "@/lib/client/bests";
 import { createIdentityStore } from "@/lib/client/identity";
 import { saveRun, startTicket } from "@/lib/client/run";
 import { createStorage, DEFAULT_CHOICES } from "@/lib/client/storage";
@@ -43,6 +45,8 @@ function browser() {
       response = await players.POST(request, {});
     } else if (pathname === "/api/players/me") {
       response = await me.GET(request, {});
+    } else if (pathname === "/api/players/me/bests") {
+      response = await bests.GET(request, {});
     } else if (pathname === "/api/players/recover") {
       response = await recover.POST(request, {});
     } else if (pathname === "/api/runs") {
@@ -73,19 +77,6 @@ describe("local storage", () => {
       car: "gc",
       camera: "fixed",
     });
-  });
-
-  it("keeps the fastest personal best, and drops it when the track changes", () => {
-    const { storage } = browser();
-    const run = (totalMs: number) => ({ revision: 1, totalMs, sectionMs: [totalMs] });
-    expect(storage.recordRun("lake-haruna", "forward", run(90_000))).toBeNull();
-    expect(storage.recordRun("lake-haruna", "forward", run(95_000))?.totalMs).toBe(
-      90_000,
-    );
-    storage.recordRun("lake-haruna", "forward", run(80_000));
-    expect(storage.loadBest("lake-haruna", "forward", 1)?.totalMs).toBe(80_000);
-    expect(storage.loadBest("lake-haruna", "reverse", 1)).toBeNull();
-    expect(storage.loadBest("lake-haruna", "forward", 2)).toBeNull();
   });
 
   it("works when storage is blocked", () => {
@@ -233,6 +224,26 @@ describe.skipIf(!url)("player and runs in the browser", () => {
 
     const page = await player.api.leaderboard("lake-haruna", "forward", 1);
     expect(page.ok && page.data.records).toMatchObject([{ name: "Taku", isYou: true }]);
+  });
+
+  it("shows the best time and car that the leaderboard holds", async () => {
+    const player = browser();
+    const labels = async () =>
+      bestLabels(bestFor(await player.api.bests(), "lake-haruna", "forward"));
+    expect(await labels()).toEqual({ time: "none", car: "none" });
+
+    await player.store.claim("Taku");
+    expect(await labels()).toEqual({ time: "none", car: "none" });
+    await race(player);
+    expect(await labels()).toEqual({ time: "1:40.000", car: "86" });
+    await race(player, 90_000);
+    expect(await labels()).toEqual({ time: "1:30.000", car: "86" });
+    expect(
+      bestLabels(bestFor(await player.api.bests(), "lake-haruna", "reverse")),
+    ).toEqual({ time: "none", car: "none" });
+
+    player.state.online = false;
+    expect(await labels()).toEqual({ time: "unavailable", car: "unavailable" });
   });
 
   it("does not save a run driven or finished offline", async () => {

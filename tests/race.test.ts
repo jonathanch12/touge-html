@@ -10,7 +10,7 @@ import {
   stepSession,
   stepsToMs,
 } from "@/game/race/session";
-import { formatTime } from "@/game/render/format";
+import { formatDistance, formatTime } from "@/game/render/format";
 import { buildTrack, pointAt, project } from "@/game/track/track";
 import { COURSES, DIRECTIONS, SECTION_COUNTS } from "@/lib/courses";
 import { courseRules } from "@/lib/server/course-rules";
@@ -42,6 +42,13 @@ describe("timing", () => {
   it("formats times", () => {
     expect(formatTime(83456)).toBe("1:23.456");
     expect(formatTime(5007)).toBe("0:05.007");
+  });
+
+  it("shows the distance left in km, cut to one decimal", () => {
+    expect(formatDistance(4399)).toBe("4.3 km");
+    expect(formatDistance(2149)).toBe("2.1 km");
+    expect(formatDistance(3000)).toBe("3.0 km");
+    expect(formatDistance(-5)).toBe("0.0 km");
   });
 
   const runs = COURSES.flatMap((course) =>

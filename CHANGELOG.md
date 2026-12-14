@@ -2,6 +2,16 @@
 
 Newest first.
 
+### 1.2.0 (14 December 2026): Personal bests and HUD layout
+- The minimap moved to the bottom left, and the player and car panel to the top right
+- The course panel shows your Personal Best
+- The distance left to the finish is shown above the minimap
+- Best times now come from the leaderboard instead of the browser, so they match it on any
+  device. The course screen also shows the car used. A time outside the top 100 is no
+  longer remembered
+- A new personal best shows your new rank
+- New request: `GET /api/players/me/bests`
+
 ### 1.1.0 (14 December 2026): Radar minimap
 - The minimap is now a round, heading-up radar: the car is a fixed arrow pointing up and
   the road turns underneath it, showing about 260 m ahead

@@ -3,6 +3,7 @@ import type pg from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import * as board from "@/app/api/leaderboard/[course]/[direction]/route";
 import * as me from "@/app/api/players/me/route";
+import * as mine from "@/app/api/players/me/bests/route";
 import * as recover from "@/app/api/players/recover/route";
 import * as players from "@/app/api/players/route";
 import * as runs from "@/app/api/runs/route";
@@ -54,6 +55,9 @@ const claim = async (name: unknown, options: Options = {}) =>
 
 const whoAmI = async (cookie?: string) =>
   read(await me.GET(request("GET", "/api/players/me", { cookie }), {}));
+
+const bestsOf = async (cookie?: string) =>
+  read(await mine.GET(request("GET", "/api/players/me/bests", { cookie }), {}));
 
 const restore = async (recoveryCode: unknown) =>
   read(
@@ -368,6 +372,38 @@ describe.skipIf(!url)("API", () => {
       for (const query of ["?page=0", "?page=-1", "?page=two", "?page=100000"]) {
         expect((await list("haruna", "forward", query)).code).toBe("invalid_request");
       }
+    });
+  });
+
+  describe("the player's best times", () => {
+    it("returns only the player's own records, with the car", async () => {
+      const cookie = await join("John");
+      expect((await bestsOf(cookie)).body).toEqual({ bests: [] });
+
+      await finish(cookie, 110_000);
+      await finish(cookie, 130_000, "reverse");
+      await finish(await join("Other"), 100_000);
+      await age("John", 5);
+
+      const { body, headers } = await bestsOf(cookie);
+      const board = { course: "lake-haruna", car: "86" };
+      expect(body.bests).toHaveLength(2);
+      expect(body.bests).toEqual(
+        expect.arrayContaining([
+          { ...board, direction: "forward", totalMs: 110_000 },
+          { ...board, direction: "reverse", totalMs: 130_000 },
+        ]),
+      );
+      expect(headers.get("cache-control")).toBe("no-store");
+      // looking is not activity
+      expect(await count("players WHERE last_active_at < now() - interval '1 day'")).toBe(
+        1,
+      );
+    });
+
+    it("needs a registered player", async () => {
+      expect((await bestsOf()).code).toBe("not_registered");
+      expect((await bestsOf("touge_key=nobody")).status).toBe(401);
     });
   });
 

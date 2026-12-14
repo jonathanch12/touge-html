@@ -87,6 +87,7 @@ export default function GameApp() {
         courseName: COURSE_INFO[course].name,
         directionLabel: directionLabel(course, direction),
         timeOfDay: TIME_OF_DAY_LABELS[timeOfDay],
+        personalBest: "…",
       },
       course,
       direction,
@@ -146,7 +147,6 @@ export default function GameApp() {
         return (
           <CourseScreen
             choices={choices}
-            storage={storage}
             onChange={change}
             onRace={load}
             onBack={() => setStep("car")}

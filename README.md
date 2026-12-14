@@ -358,4 +358,4 @@ unlikely ones.
 
 The changelog of this project which covers recent updates and improvements can be seen in `CHANGELOG.md`.
 
-Current version: 1.0.0 (12 December 2026): First release
+Current version: 1.1.0 (14 December 2026): Radar minimap

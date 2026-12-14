@@ -2,6 +2,11 @@
 
 Newest first.
 
+### 1.1.0 (14 December 2026): Radar minimap
+- The minimap is now a round, heading-up radar: the car is a fixed arrow pointing up and
+  the road turns underneath it, showing about 260 m ahead
+- It replaces the north-up map of the whole course
+
 ### 1.0.0 (12 December 2026): First release
 - The game is live on Vercel, with its database on Aiven
 - Six courses in both directions, five cars, day and night, twelve online leaderboards,

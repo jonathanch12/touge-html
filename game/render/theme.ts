@@ -8,6 +8,8 @@ export const INK = "#1c2230";
 /** Outline thickness in metres. */
 export const OUTLINE = 0.16;
 export const YELLOW = "#ffd23f";
+/** Background of the panels on the heads-up display. */
+export const PANEL = "rgba(20, 26, 40, 0.78)";
 
 export type TreeKind = "pine" | "round" | "maple" | "bush" | "rock";
 

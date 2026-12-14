@@ -70,6 +70,8 @@ export function createRace(options: RaceOptions) {
   let paused = false;
   let previous: Pose = { ...session.car };
   let cameraAngle = session.car.heading;
+  // Eases after the car's nose, which a rail hit can turn in an instant.
+  let mapAngle = session.car.heading;
   let accumulator = 0;
   let lastTime: number | null = null;
   let frame = 0;
@@ -91,6 +93,7 @@ export function createRace(options: RaceOptions) {
     effects = createEffects();
     braking = false;
     cameraAngle = session.car.heading;
+    mapAngle = session.car.heading;
     paused = false;
     accumulator = 0;
     announced = "";
@@ -165,7 +168,8 @@ export function createRace(options: RaceOptions) {
       height,
     );
     scene.draw(ctx, { camera, car: pose, braking, lights, effects, width, height });
-    drawHud(ctx, session, hud, scene.path, width, height);
+    const mapPose = { x: pose.x, y: pose.y, heading: mapAngle };
+    drawHud(ctx, session, hud, mapPose, width, height);
   };
 
   const tick = (time: number) => {
@@ -188,6 +192,11 @@ export function createRace(options: RaceOptions) {
         cameraAngle,
         cameraTarget(heading, vx, vy),
         1 - Math.exp(-elapsed * 6),
+      );
+      mapAngle = lerpAngle(
+        mapAngle,
+        lerpAngle(previous.heading, heading, accumulator / STEP),
+        1 - Math.exp(-elapsed * 12),
       );
     }
     announce();

@@ -338,7 +338,6 @@ export function createScene({ track, car: carId, night, quality }: SceneOptions)
   }
 
   return {
-    path,
     draw(ctx: CanvasRenderingContext2D, frame: Frame) {
       const { camera, car, effects, width, height } = frame;
       // Distance to the farthest screen corner, however the view is turned.

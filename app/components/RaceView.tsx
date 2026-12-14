@@ -10,12 +10,14 @@ import type { CameraMode } from "@/game/render/world";
 import type { Track } from "@/game/track/track";
 import { api } from "@/lib/client/api";
 import { bestFor, bestLabels, LOADING, type BestState } from "@/lib/client/bests";
+import { useTouchLayout } from "@/lib/client/device";
 import type { IdentityStore } from "@/lib/client/identity";
 import { saveRun, startTicket, type SaveStatus, type Ticket } from "@/lib/client/run";
 import type { GameStorage } from "@/lib/client/storage";
 import type { CarId, CourseId, DirectionId, TimeOfDay } from "@/lib/courses";
 import ResultsPanel from "./ResultsPanel";
 import SoundControl from "./SoundControl";
+import TouchControls from "./TouchControls";
 import TuningPanel from "./TuningPanel";
 import { Overlay, PRIMARY } from "./ui";
 
@@ -66,6 +68,8 @@ export default function RaceView(props: Props) {
   const [best, setBest] = useState<BestState>(LOADING);
   // the tuning page of the pause menu
   const [tuningOpen, setTuningOpen] = useState(false);
+  // on-screen buttons, for phones and tablets
+  const touchLayout = useTouchLayout();
 
   useEffect(() => {
     const { track, course, direction, car, timeOfDay } = setup;
@@ -131,14 +135,34 @@ export default function RaceView(props: Props) {
     };
   }, [setup, identity, storage, onCameraChange]);
 
+  // after the effect above, which creates the race
+  useEffect(() => {
+    raceRef.current?.setTouch(touchLayout === "landscape");
+  }, [touchLayout, setup]);
+
+  // racing is landscape only, so turning the device upright pauses
+  const upright = touchLayout === "rotate" && state.phase !== "finished";
+  useEffect(() => {
+    if (upright && !state.paused) raceRef.current?.setPaused(true);
+  }, [upright, state.paused]);
+
   return (
     <main className="relative h-dvh w-full overflow-hidden">
-      <canvas ref={canvasRef} className="block h-full w-full" />
+      <canvas
+        ref={canvasRef}
+        className={`block h-full w-full ${touchLayout === "none" ? "" : "touch-none select-none"}`}
+      />
 
-      <p className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-slate-900/70 px-3 py-1 text-xs">
-        R restart · Esc pause · C camera
-        {setup.timeOfDay === "night" && " · L lights"}
-      </p>
+      {touchLayout === "none" && (
+        <p className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-slate-900/70 px-3 py-1 text-xs">
+          R restart · Esc pause · C camera
+          {setup.timeOfDay === "night" && " · L lights"}
+        </p>
+      )}
+
+      {touchLayout === "landscape" && !state.paused && state.phase !== "finished" && (
+        <TouchControls race={raceRef} night={setup.timeOfDay === "night"} />
+      )}
 
       {state.paused && tuningOpen && (
         <Overlay title="Tuning">
@@ -185,6 +209,16 @@ export default function RaceView(props: Props) {
             Quit
           </button>
         </Overlay>
+      )}
+
+      {upright && (
+        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-6 bg-slate-950 p-6 text-center">
+          <h2 className="text-2xl font-bold text-yellow-400">Rotate your device</h2>
+          <p className="text-slate-300">Racing is played in landscape.</p>
+          <button className={PRIMARY} onClick={props.onMainMenu}>
+            Quit
+          </button>
+        </div>
       )}
 
       {state.result && finish && (

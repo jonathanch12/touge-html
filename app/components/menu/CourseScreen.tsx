@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { COURSE_INFO, directionLabel, TIME_OF_DAY_LABELS } from "@/lib/catalog";
 import { api } from "@/lib/client/api";
 import { bestFor, bestLabels, LOADING, type BestState } from "@/lib/client/bests";
+import { useTouchLayout } from "@/lib/client/device";
 import type { Choices } from "@/lib/client/storage";
 import { COURSES, DIRECTIONS, TIMES_OF_DAY } from "@/lib/courses";
 import { QUALITIES, QUALITY_LABELS } from "@/game/render/quality";
@@ -14,6 +15,7 @@ export default function CourseScreen(props: {
   onBack: () => void;
 }) {
   const { course, direction, timeOfDay, camera, quality } = props.choices;
+  const touch = useTouchLayout() !== "none";
   const board = `${course}:${direction}`;
   const [fetched, setFetched] = useState<{ board: string; best: BestState }>();
 
@@ -84,7 +86,7 @@ export default function CourseScreen(props: {
       </div>
       {timeOfDay === "night" && (
         <p className="text-sm text-slate-400">
-          Press L to switch your lights off and on.
+          {touch ? "Tap LIGHT" : "Press L"} to switch your lights off and on.
         </p>
       )}
 

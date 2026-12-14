@@ -2,6 +2,14 @@
 
 Newest first.
 
+### 1.3.0 (14 December 2026): Touch controls for mobile
+- Phones and tablets can now play: on-screen buttons to steer, accelerate, brake and reverse,
+  drift, pause and, at night, switch the lights
+- The buttons appear only on mobile devices with a window under 1440 × 1440 pixels. Desktop
+  is unchanged
+- With the buttons on screen, the minimap moves up and the speedometer moves left
+- Racing on a mobile device is landscape only: held upright, it pauses and asks you to rotate
+
 ### 1.2.0 (14 December 2026): Personal bests and HUD layout
 - The minimap moved to the bottom left, and the player and car panel to the top right
 - The course panel shows your Personal Best

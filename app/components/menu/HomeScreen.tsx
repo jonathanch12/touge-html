@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useTouchLayout } from "@/lib/client/device";
 import type { Identity } from "@/lib/client/identity";
 import { SECONDARY } from "../ui";
 
@@ -8,6 +9,7 @@ export default function HomeScreen(props: {
   onStart: () => void;
 }) {
   const { identity } = props;
+  const touch = useTouchLayout() !== "none";
   const name =
     identity.status === "registered" || identity.status === "offline"
       ? identity.name
@@ -40,10 +42,12 @@ export default function HomeScreen(props: {
         Leaderboard
       </Link>
 
-      <p className="max-w-md text-center text-sm text-slate-400">
-        W / Up accelerate · S / Down brake and reverse · A D / Left Right steer · Space
-        handbrake · R restart · Esc pause · C camera
-      </p>
+      {!touch && (
+        <p className="max-w-md text-center text-sm text-slate-400">
+          W / Up accelerate · S / Down brake and reverse · A D / Left Right steer · Space
+          handbrake · R restart · Esc pause · C camera
+        </p>
+      )}
       <p className="text-xs text-slate-500">
         Unofficial fan project, not affiliated with any rights holder.
       </p>

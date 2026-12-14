@@ -2,6 +2,7 @@
 import { GO_STEPS, sectionTimes, stepsToMs, type Session } from "../race/session";
 import { speedOf, STEPS_PER_SECOND } from "../core/car";
 import { formatDistance, formatTime } from "./format";
+import { HUD_MARGIN, hudLayout, PLAYER_PANEL } from "./layout";
 import { drawMinimap } from "./minimap";
 import { PANEL } from "./theme";
 import type { Pose } from "./world";
@@ -137,15 +138,15 @@ export function drawHud(
   mapPose: Pose,
   width: number,
   height: number,
+  /** Touch buttons are on screen, so leave them room. */
+  touch = false,
 ) {
   // Lay out on a virtual screen so the HUD keeps its proportions at any size.
-  const scale = Math.max(0.55, Math.min(1.6, Math.min(width / 1280, height / 720)));
-  const w = width / scale;
-  const h = height / scale;
+  const { scale, w, h, map, speedo } = hudLayout(width, height, touch);
   ctx.save();
   ctx.scale(scale, scale);
 
-  const margin = 16;
+  const margin = HUD_MARGIN;
 
   // Time attack details, top left.
   panel(ctx, margin, margin, 250, 106);
@@ -185,38 +186,29 @@ export function drawHud(
   });
 
   // Player and car, top right.
-  const playerX = w - margin - 210;
-  panel(ctx, playerX, margin, 210, 72);
+  const playerX = w - margin - PLAYER_PANEL.width;
+  panel(ctx, playerX, margin, PLAYER_PANEL.width, PLAYER_PANEL.height);
   text(ctx, info.playerName, playerX + 16, margin + 25, 24, YELLOW);
   text(ctx, `Car: ${info.carName}`, playerX + 16, margin + 53, 17);
 
   // Minimap, bottom left.
-  const mapSize = 200;
-  const mapY = h - margin - mapSize;
-  drawMinimap(ctx, session.track, mapPose, margin, mapY, mapSize);
+  drawMinimap(ctx, session.track, mapPose, map.x, map.y, map.size);
 
   // Distance to the finish, over all laps, centred above the minimap.
   const toGo = session.track.sectionEnds[total - 1] - session.progress;
-  const mapMiddle = margin + mapSize / 2;
-  panel(ctx, mapMiddle - 70, mapY - 48, 140, 38);
+  const mapMiddle = map.x + map.size / 2;
+  panel(ctx, mapMiddle - 70, map.y - 48, 140, 38);
   text(
     ctx,
     `${formatDistance(toGo)} left`,
     mapMiddle,
-    mapY - 29,
+    map.y - 29,
     20,
     "#ffffff",
     "center",
   );
 
-  const radius = 95;
-  drawSpeedometer(
-    ctx,
-    speedOf(session.car) * 3.6,
-    w - margin - radius,
-    h - margin - radius,
-    radius,
-  );
+  drawSpeedometer(ctx, speedOf(session.car) * 3.6, speedo.x, speedo.y, speedo.radius);
 
   // Countdown and messages, centre.
   const middle = h * 0.4;

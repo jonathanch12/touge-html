@@ -21,7 +21,8 @@ set the fastest time you can. Every course has its own top 100 for each directio
 - **Arcade drifting:** pull the handbrake to break the tyres loose, with smoke and skid marks
 - **Day or night**, with headlights, tail lights and roadside reflectors after dark
 - **Online leaderboards** with no account or password: just claim a name
-- **Runs in the browser** on a keyboard, with three graphics levels for slower computers
+- **Runs in the browser** with a keyboard or, on phones and tablets, touch controls, with
+  three graphics levels for slower devices
 
 ## How to play
 
@@ -43,6 +44,11 @@ set the fastest time you can. Every course has its own top 100 for each directio
 | Pause | Esc |
 | Camera: rotating or fixed | C |
 | Car lights off or on (night only) | L |
+
+**Phones and tablets** (window under 1440 × 1440 pixels): race in landscape. Left and right
+arrows are bottom left; accelerate, brake / reverse and **DRIFT** (handbrake) are on the
+right, with **LIGHT** above them at night. The pause button is at the top, and its menu has
+restart, camera and quit. Held upright, the race pauses.
 
 ### Things to know
 
@@ -183,7 +189,7 @@ The app is hosted on Vercel and its database on Aiven.
 | Folder | Contents |
 |---|---|
 | `app/` | Pages, React components and API routes |
-| `game/` | Game logic and drawing, independent of React |
+| `game/` | Game logic, drawing and touch layout, independent of React |
 | `tracks/` | Track JSON files |
 | `tests/` | Unit tests |
 | `lib/` | Shared rules; `lib/client/` is browser logic, `lib/server/` database and API logic |
@@ -362,4 +368,4 @@ unlikely ones.
 
 The changelog of this project which covers recent updates and improvements can be seen in `CHANGELOG.md`.
 
-Current version: 1.2.0 (14 December 2026): Personal bests and HUD layout
+Current version: 1.3.0 (14 December 2026): Touch controls for mobile

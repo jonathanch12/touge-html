@@ -112,7 +112,7 @@ export const openApiDocument = {
   openapi: "3.0.3",
   info: {
     title: "Touge HTML API",
-    version: "1.2.0",
+    version: "1.3.0",
     description: `Player names, run tokens and leaderboards for Touge HTML, an unofficial fan project.
 
 **Identity.** There are no accounts. Claiming or recovering a name sets the \`${COOKIE_NAME}\` cookie, which the browser then sends by itself, including from this page.

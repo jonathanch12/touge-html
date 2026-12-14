@@ -8,6 +8,7 @@ import { speedOf, STEP } from "./core/car";
 import type { Handling } from "./core/handling";
 import { lerp, lerpAngle } from "./core/math";
 import { createKeyboard } from "./input/keyboard";
+import { createTouchInput, mergeInput, type Control } from "./input/touch";
 import {
   createSession,
   getResult,
@@ -64,6 +65,9 @@ export function createRace(options: RaceOptions) {
   let scene = buildScene();
   // The player's choice stays through restarts and retries.
   let lights = true;
+  /** Touch buttons are on screen. */
+  let touchShown = false;
+  const touch = createTouchInput();
   let effects = createEffects();
   let braking = false;
   let cameraMode = options.cameraMode;
@@ -93,6 +97,7 @@ export function createRace(options: RaceOptions) {
     previous = { ...session.car };
     effects = createEffects();
     braking = false;
+    touch.clear();
     cameraAngle = session.car.heading;
     mapAngle = session.car.heading;
     paused = false;
@@ -107,6 +112,7 @@ export function createRace(options: RaceOptions) {
     paused = value;
     sound.setPaused(value);
     keyboard.clear();
+    touch.clear();
     announce();
   };
   const setCameraMode = (mode: CameraMode) => {
@@ -130,6 +136,8 @@ export function createRace(options: RaceOptions) {
     if (document.hidden) setPaused(true);
   };
   document.addEventListener("visibilitychange", onVisibility);
+  // as for held keys: a lifted finger may never be reported
+  window.addEventListener("blur", touch.clear);
 
   const resize = () => {
     const ratio = pixelRatio(quality, window.devicePixelRatio);
@@ -170,7 +178,7 @@ export function createRace(options: RaceOptions) {
     );
     scene.draw(ctx, { camera, car: pose, braking, lights, effects, width, height });
     const mapPose = { x: pose.x, y: pose.y, heading: mapAngle };
-    drawHud(ctx, session, hud, mapPose, width, height);
+    drawHud(ctx, session, hud, mapPose, width, height, touchShown);
   };
 
   const tick = (time: number) => {
@@ -181,7 +189,7 @@ export function createRace(options: RaceOptions) {
       while (accumulator >= STEP) {
         const { x, y, heading } = session.car;
         previous = { x, y, heading };
-        const input = keyboard.read();
+        const input = mergeInput(keyboard.read(), touch.read());
         const impact = stepSession(session, input, handling);
         braking = session.phase === "racing" && input.brake;
         stepEffects(effects, session.car, track, session.trackIndex, impact);
@@ -212,6 +220,16 @@ export function createRace(options: RaceOptions) {
     setPaused,
     setCameraMode,
     setQuality,
+    toggleLights,
+    /** A finger is on a touch button. */
+    holdControl(finger: number, control: Control) {
+      if (!paused) touch.hold(finger, control);
+    },
+    releaseControl: touch.release,
+    /** Moves the HUD clear of the touch buttons. */
+    setTouch(shown: boolean) {
+      touchShown = shown;
+    },
     /** The best time arrives from the server, after the race has begun. */
     setPersonalBest(label: string) {
       hud = { ...hud, personalBest: label };
@@ -220,6 +238,7 @@ export function createRace(options: RaceOptions) {
       cancelAnimationFrame(frame);
       observer.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("blur", touch.clear);
       keyboard.destroy();
       sound.destroy();
     },

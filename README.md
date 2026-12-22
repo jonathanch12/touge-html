@@ -229,7 +229,11 @@ and `acceleration`, which are locked and set per course (Peak Drome and Peninsul
 ### Art
 All art is original and drawn in code; there are no image files.
 
-- **Style:** cartoon, with dark ink outlines and bright flat colours (`game/render/theme.ts`)
+- **UI & HUD:** **Daylight Telemetry** aesthetic — Warm Alabaster (`#F6F5F2`) daylight canvas,
+  frosted Milky Mist panels, Machined Slate (`#222428`) `1px` hairlines, and Tachometer Amber
+  (`#FF6B00`) / Shift-Red (`#E62E2D`) signal cues, pairing **Space Grotesk** with tabular
+  **JetBrains Mono**
+- **World style:** cartoon, with Machined Slate ink outlines and bright flat colours (`game/render/theme.ts`)
 - **Cars:** SVG path shapes in metres (`cars.ts`), shared by the race and the car menu. All
   five have the same size, matching the collision size
 - **Courses:** each has its own colours and scenery (lakeside, cedar forest, misty pass,
@@ -368,4 +372,4 @@ unlikely ones.
 
 The changelog of this project which covers recent updates and improvements can be seen in `CHANGELOG.md`.
 
-Current version: 1.3.0 (14 December 2026): Touch controls for mobile
+Current version: 2.0.0 (22 December 2026): Daylight Telemetry visual redesign

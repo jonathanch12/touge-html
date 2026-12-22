@@ -2,6 +2,22 @@
 
 Newest first.
 
+### 2.0.0 (22 December 2026): Daylight Telemetry visual redesign
+- Redesigned the UI, menus, leaderboard, race HUD, overlays, mobile touch controls, favicon
+  and development track editor around the **Daylight Telemetry** style: Warm Alabaster
+  surfaces, frosted Milky Mist panels, Machined Slate `1px` hairlines, and Tachometer Amber /
+  Shift-Red active and peak telemetry cues
+- Paired **Space Grotesk** (display) with **JetBrains Mono** (tabular monospace) across both
+  DOM screens and Canvas HUD readouts, with crisp mechanical snap transitions, `:focus-visible`
+  amber rings and `prefers-reduced-motion` support
+- Redesigned the Home, Name entry, Recovery code, Car select, Course select, Loading,
+  Leaderboard, Pause, Tuning and Results screens, including cleaner small-screen responsiveness
+- Restyled the in-race HUD, speedometer (with amber/shift-red progress arc and redline zone),
+  heading-up radar minimap, skewed countdown / `GO` / `WRONG WAY` banners, frosted mobile
+  touch buttons and track editor drafting view
+- Visual-only update: game physics, track layouts, sound, API endpoints and database schema are
+  unchanged
+
 ### 1.3.0 (14 December 2026): Touch controls for mobile
 - Phones and tablets can now play: on-screen buttons to steer, accelerate, brake and reverse,
   drift, pause and, at night, switch the lights

@@ -39,9 +39,14 @@ const NEW_TRACK: TrackData = {
   ],
 };
 
-const BUTTON = "rounded border border-slate-600 px-2 py-1 hover:bg-slate-700";
-const ACTIVE = "rounded border border-yellow-400 bg-yellow-400 px-2 py-1 text-slate-900";
-const FIELD = "w-full rounded border border-slate-600 bg-slate-800 px-2 py-1";
+const BUTTON =
+  "dt-snap rounded-md border border-[#222428]/20 bg-white/70 px-2.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#222428] hover:border-[#FF6B00] hover:text-[#FF6B00] active:scale-[0.98]";
+const ACTIVE =
+  "dt-snap rounded-md border border-[#222428] bg-[#222428] px-2.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#F6F5F2] ring-1 ring-[#FF6B00]/75";
+const FIELD =
+  "dt-snap dt-tabular w-full rounded-md border border-[#222428]/20 bg-white/85 px-2.5 py-1.5 font-mono text-xs text-[#222428] focus:border-[#FF6B00] focus:bg-white";
+const LABEL =
+  "block font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#5A5F6B]";
 
 function fit(data: TrackData): View {
   const xs = data.points.map((p) => p[0]);
@@ -142,12 +147,12 @@ export default function TrackEditor() {
     : "";
 
   const lines: [string, number | undefined, string][] = data.closed
-    ? [["Start", data.startDistance, "#22c55e"]]
+    ? [["Start", data.startDistance, "#16A34A"]]
     : [
-        ["Start", data.startDistance, "#22c55e"],
-        ["1", data.sectionDistances?.[0], "#facc15"],
-        ["2", data.sectionDistances?.[1], "#facc15"],
-        ["Finish", data.finishDistance, "#ef4444"],
+        ["Start", data.startDistance, "#16A34A"],
+        ["1", data.sectionDistances?.[0], "#FF6B00"],
+        ["2", data.sectionDistances?.[1], "#FF6B00"],
+        ["Finish", data.finishDistance, "#E62E2D"],
       ];
 
   const tools: [Tool, string][] = [
@@ -169,12 +174,19 @@ export default function TrackEditor() {
   };
 
   return (
-    <main className="flex h-dvh text-sm">
-      <aside className="flex w-80 shrink-0 flex-col gap-3 overflow-y-auto bg-slate-900 p-3">
-        <h1 className="text-lg font-bold text-yellow-400">Track editor</h1>
+    <main className="flex h-dvh bg-[#F6F5F2] text-sm text-[#222428]">
+      <aside className="dt-panel-strong flex w-84 shrink-0 flex-col gap-3.5 overflow-y-auto border-y-0 border-l-0 border-r border-[#222428]/15 p-4">
+        <header className="border-b border-[#222428]/15 pb-3">
+          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[#FF6B00]">
+            Dev Tool // Layout Studio
+          </p>
+          <h1 className="text-xl font-bold uppercase tracking-[-0.02em] text-[#222428]">
+            Track editor
+          </h1>
+        </header>
 
-        <label>
-          Open
+        <label className="flex flex-col gap-1.5">
+          <span className={LABEL}>Open</span>
           <select
             className={FIELD}
             value={(COURSES as readonly string[]).includes(data.id) ? data.id : ""}
@@ -192,11 +204,12 @@ export default function TrackEditor() {
           </select>
         </label>
 
-        <fieldset className="flex flex-wrap gap-1">
-          <legend className="mb-1">Tool</legend>
+        <fieldset className="flex flex-wrap gap-1.5">
+          <legend className={`${LABEL} mb-1.5`}>Tool</legend>
           {tools.map(([id, label]) => (
             <button
               key={id}
+              type="button"
               aria-pressed={tool === id}
               className={tool === id ? ACTIVE : BUTTON}
               onClick={() => setTool(id)}
@@ -205,15 +218,15 @@ export default function TrackEditor() {
             </button>
           ))}
         </fieldset>
-        <p className="text-slate-400">
+        <p className="font-mono text-[11px] leading-relaxed text-[#5A5F6B]">
           Drag a point to move it, or the background to pan. Scroll to zoom. With “Move /
           add”, a click adds a point at the end of the road. Line tools place the line
           nearest to the click.
         </p>
 
-        <div className="grid grid-cols-2 gap-2">
-          <label>
-            Width (m)
+        <div className="grid grid-cols-2 gap-2.5 border-t border-[#222428]/12 pt-3">
+          <label className="flex flex-col gap-1">
+            <span className={LABEL}>Width (m)</span>
             <input
               className={FIELD}
               type="number"
@@ -222,8 +235,8 @@ export default function TrackEditor() {
               onChange={(e) => number(e.target.value, (width) => ({ ...data, width }))}
             />
           </label>
-          <label>
-            Revision
+          <label className="flex flex-col gap-1">
+            <span className={LABEL}>Revision</span>
             <input
               className={FIELD}
               type="number"
@@ -235,32 +248,44 @@ export default function TrackEditor() {
             />
           </label>
         </div>
-        <label className="flex items-center gap-2">
+
+        <label className="flex cursor-pointer items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.1em] text-[#222428]">
           <input
             type="checkbox"
+            className="h-4 w-4 cursor-pointer accent-[#FF6B00]"
             checked={data.closed}
             onChange={(e) => setData(setClosed(data, e.target.checked))}
           />
           Loop
         </label>
+
         <div className="flex gap-2">
-          <button className={BUTTON} onClick={() => setData(placeLines(data))}>
+          <button
+            type="button"
+            className={`${BUTTON} flex-1`}
+            onClick={() => setData(placeLines(data))}
+          >
             Place lines evenly
           </button>
-          <button className={BUTTON} onClick={() => setView(fit(data))}>
+          <button type="button" className={BUTTON} onClick={() => setView(fit(data))}>
             Fit view
           </button>
         </div>
 
-        <p>
+        <p className="dt-tabular rounded-lg border border-[#222428]/12 bg-[#ECEAE4]/85 px-3 py-2 font-mono text-[11px] font-semibold text-[#222428]">
           Road: {track ? Math.round(track.length) : 0} m
           {!data.closed &&
             ` · timed: ${(data.finishDistance ?? 0) - data.startDistance} m`}
           {` · ${data.points.length} points`}
         </p>
+
         <ul
           role="status"
-          className={problems.length ? "text-amber-300" : "text-green-300"}
+          className={`rounded-lg border px-3 py-2 font-mono text-[11px] font-medium ${
+            problems.length
+              ? "border-[#E62E2D]/35 bg-[#E62E2D]/8 text-[#E62E2D]"
+              : "border-[#16A34A]/30 bg-[#16A34A]/8 text-[#15803D]"
+          }`}
         >
           {problems.length ? (
             problems.map((problem) => <li key={problem}>{problem}</li>)
@@ -269,8 +294,9 @@ export default function TrackEditor() {
           )}
         </ul>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1.5 border-t border-[#222428]/12 pt-3">
           <button
+            type="button"
             className={BUTTON}
             onClick={() => {
               setText(formatTrack(data));
@@ -280,6 +306,7 @@ export default function TrackEditor() {
             Show JSON
           </button>
           <button
+            type="button"
             className={BUTTON}
             onClick={() => {
               const link = document.createElement("a");
@@ -292,6 +319,7 @@ export default function TrackEditor() {
             Download
           </button>
           <button
+            type="button"
             className={BUTTON}
             onClick={() => {
               try {
@@ -304,15 +332,22 @@ export default function TrackEditor() {
             Load JSON
           </button>
         </div>
+
         <textarea
           aria-label="Track JSON"
-          className={`${FIELD} min-h-40 flex-1 font-mono text-xs`}
+          className={`${FIELD} min-h-36 flex-1 font-mono text-xs`}
           value={text}
           onChange={(event) => setText(event.target.value)}
           spellCheck={false}
         />
-        <p role="status">{message}</p>
-        <p className="text-slate-400">
+
+        {message && (
+          <p role="status" className="font-mono text-xs font-semibold text-[#FF6B00]">
+            {message}
+          </p>
+        )}
+
+        <p className="font-mono text-[11px] leading-relaxed text-[#5A5F6B]">
           To use a layout, save it as tracks/{data.id}.json. If the course already has
           records, raise the revision and run: npm run db:reset -- {data.id} --yes
         </p>
@@ -320,7 +355,7 @@ export default function TrackEditor() {
 
       <svg
         ref={svg}
-        className="h-full min-w-0 flex-1 touch-none bg-[#74c255]"
+        className="dt-grid-bg h-full min-w-0 flex-1 touch-none bg-[#F6F5F2]"
         viewBox={`${view.x - view.span / 2} ${view.y - view.span / 2} ${view.span} ${view.span}`}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -337,8 +372,9 @@ export default function TrackEditor() {
         }}
       >
         <g fill="none" strokeLinejoin="round" strokeLinecap="round">
-          <path d={path} stroke="#eef1f6" strokeWidth={data.width + 1.6} />
-          <path d={path} stroke="#59606f" strokeWidth={data.width} />
+          <path d={path} stroke="#222428" strokeWidth={data.width + 2.4} />
+          <path d={path} stroke="#DCE0E6" strokeWidth={data.width + 1.4} />
+          <path d={path} stroke="#383C45" strokeWidth={data.width} />
         </g>
         {track &&
           lines.map(([label, distance, color]) => {
@@ -361,7 +397,10 @@ export default function TrackEditor() {
                   x={at.x + view.span / 80}
                   y={at.y - view.span / 80}
                   fontSize={view.span / 45}
-                  fill="#101826"
+                  fill="#222428"
+                  stroke="#F6F5F2"
+                  strokeWidth={view.span / 240}
+                  paintOrder="stroke"
                   fontWeight="bold"
                 >
                   {label}
@@ -376,8 +415,8 @@ export default function TrackEditor() {
             cx={x}
             cy={y}
             r={view.span / 180}
-            fill={i === 0 ? "#22c55e" : "#101826"}
-            stroke="#ffffff"
+            fill={i === 0 ? "#16A34A" : "#222428"}
+            stroke="#F6F5F2"
             strokeWidth={view.span / 900}
             className="cursor-pointer"
           />

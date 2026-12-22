@@ -17,10 +17,16 @@ export default function SoundControl({ className = "" }: { className?: string })
   );
 
   return (
-    <div className={`flex items-center gap-2 text-sm ${className}`}>
+    <div
+      className={`dt-panel inline-flex items-center gap-2.5 rounded-full px-3 py-1.5 text-xs ${className}`}
+    >
       <button
         type="button"
-        className="w-24 rounded-full border-2 border-yellow-400 bg-slate-900/80 py-1 font-bold text-yellow-300"
+        className={`dt-snap w-24 rounded-full border px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] ${
+          muted
+            ? "border-[#222428]/20 bg-[#ECEAE4] text-[#5A5F6B] hover:border-[#FF6B00] hover:text-[#FF6B00]"
+            : "border-[#222428] bg-[#222428] text-[#F6F5F2] hover:border-[#FF6B00] hover:bg-[#FF6B00]"
+        }`}
         onClick={() => soundStore.set({ muted: !muted })}
       >
         Sound: {muted ? "off" : "on"}
@@ -36,7 +42,7 @@ export default function SoundControl({ className = "" }: { className?: string })
         onChange={(event) =>
           soundStore.set({ volume: Number(event.target.value) / 100, muted: false })
         }
-        className="w-24 accent-yellow-400"
+        className="w-20 cursor-pointer accent-[#FF6B00] sm:w-24"
       />
     </div>
   );

@@ -27,47 +27,65 @@ function Records({ course, data }: { course: CourseId; data: LeaderboardPage }) 
   const sections = Array.from({ length: SECTION_COUNTS[course] }, (_, i) => i);
 
   return (
-    <div className="w-full overflow-x-auto">
-      <table className="w-full whitespace-nowrap text-sm">
-        <thead className="text-left text-slate-400">
+    <div className="dt-panel w-full overflow-x-auto rounded-2xl">
+      <table className="w-full whitespace-nowrap text-sm text-[#222428]">
+        <thead className="border-b border-[#222428]/15 bg-[#ECEAE4]/70 text-left font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5A5F6B]">
           <tr>
-            <th className="p-2">Rank</th>
-            <th className="p-2">Name</th>
-            <th className="p-2">Car</th>
+            <th className="px-3 py-3 sm:px-4">Rank</th>
+            <th className="px-3 py-3 sm:px-4">Name</th>
+            <th className="px-3 py-3 sm:px-4">Car</th>
             {sections.map((i) => (
-              <th key={i} className="p-2">
+              <th key={i} className="px-3 py-3 sm:px-4">
                 {sectionName} {i + 1}
               </th>
             ))}
-            <th className="p-2">Total</th>
-            <th className="p-2">Time of day</th>
-            <th className="p-2">Date</th>
+            <th className="px-3 py-3 sm:px-4">Total</th>
+            <th className="px-3 py-3 sm:px-4">Time of day</th>
+            <th className="px-3 py-3 sm:px-4">Date</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody className="divide-y divide-[#222428]/10">
           {data.records.map((record) => (
             <tr
               key={record.rank}
               className={
                 record.isYou
-                  ? "bg-yellow-400 font-bold text-slate-900"
-                  : "border-t border-slate-800"
+                  ? "bg-[#FF6B00]/14 font-bold text-[#222428]"
+                  : "hover:bg-white/60"
               }
             >
-              <td className="p-2">{record.rank}</td>
-              <td className="whitespace-pre p-2">
+              <td className="dt-tabular px-3 py-2.5 font-mono sm:px-4">
+                <span
+                  className={
+                    record.isYou
+                      ? "inline-block rounded bg-[#FF6B00] px-1.5 py-0.5 text-xs font-bold text-white"
+                      : record.rank <= 3
+                        ? "font-bold text-[#FF6B00]"
+                        : "text-[#5A5F6B]"
+                  }
+                >
+                  {String(record.rank).padStart(2, "0")}
+                </span>
+              </td>
+              <td className="whitespace-pre px-3 py-2.5 font-semibold sm:px-4">
                 {record.name}
                 {record.isYou && <span className="sr-only"> (you)</span>}
               </td>
-              <td className="p-2">{CAR_INFO[record.car].name}</td>
+              <td className="px-3 py-2.5 font-mono text-xs text-[#5A5F6B] sm:px-4">
+                {CAR_INFO[record.car].name}
+              </td>
               {record.sectionTimesMs.map((ms, i) => (
-                <td key={i} className="p-2 font-mono">
+                <td key={i} className="dt-tabular px-3 py-2.5 font-mono text-xs sm:px-4">
                   {formatTime(ms)}
                 </td>
               ))}
-              <td className="p-2 font-mono font-bold">{formatTime(record.totalMs)}</td>
-              <td className="p-2">{TIME_OF_DAY_LABELS[record.timeOfDay]}</td>
-              <td className="p-2">
+              <td className="dt-tabular px-3 py-2.5 font-mono font-bold text-[#222428] sm:px-4">
+                {formatTime(record.totalMs)}
+              </td>
+              <td className="px-3 py-2.5 font-mono text-xs text-[#5A5F6B] sm:px-4">
+                {TIME_OF_DAY_LABELS[record.timeOfDay]}
+              </td>
+              <td className="dt-tabular px-3 py-2.5 font-mono text-xs text-[#5A5F6B] sm:px-4">
                 {new Date(record.setAt).toLocaleDateString("en-GB", DATE)}
               </td>
             </tr>
@@ -105,11 +123,22 @@ export default function LeaderboardView() {
   const result = answer?.key === key ? answer.result : null;
 
   const content = () => {
-    if (!result) return <p role="status">Loading…</p>;
+    if (!result) {
+      return (
+        <div className="dt-panel flex w-full items-center justify-center rounded-2xl py-12">
+          <p
+            role="status"
+            className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#5A5F6B]"
+          >
+            Loading…
+          </p>
+        </div>
+      );
+    }
     if (!result.ok) {
       return (
-        <div className="flex flex-col items-center gap-3">
-          <p role="alert" className="text-amber-200">
+        <div className="dt-panel flex w-full flex-col items-center gap-3 rounded-2xl p-8 text-center">
+          <p role="alert" className="font-mono text-xs font-medium text-[#E62E2D]">
             {result.message}
           </p>
           <button className={SECONDARY} onClick={() => setAttempt(attempt + 1)}>
@@ -119,24 +148,33 @@ export default function LeaderboardView() {
       );
     }
     if (result.data.total === 0) {
-      return <p className="text-slate-300">No records yet</p>;
+      return (
+        <div className="dt-panel flex w-full items-center justify-center rounded-2xl py-12">
+          <p className="font-mono text-xs uppercase tracking-[0.16em] text-[#5A5F6B]">
+            No records yet
+          </p>
+        </div>
+      );
     }
     return (
       <>
         <Records course={course} data={result.data} />
-        <nav aria-label="Pages" className="flex items-center gap-3">
+        <nav
+          aria-label="Pages"
+          className="flex flex-wrap items-center justify-center gap-3 pt-1"
+        >
           <button
-            className={`${SECONDARY} disabled:opacity-40`}
+            className={SECONDARY}
             disabled={page <= 1}
             onClick={() => setPage(page - 1)}
           >
             Previous
           </button>
-          <span>
+          <span className="dt-tabular font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#5A5F6B]">
             Page {page} of {result.data.pageCount}
           </span>
           <button
-            className={`${SECONDARY} disabled:opacity-40`}
+            className={SECONDARY}
             disabled={page >= result.data.pageCount}
             onClick={() => setPage(page + 1)}
           >
@@ -148,34 +186,47 @@ export default function LeaderboardView() {
   };
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-4xl flex-col items-center gap-4 p-6">
-      <SoundControl className="self-end" />
-      <h1 className="text-3xl font-bold text-yellow-400">Leaderboard</h1>
+    <main className="dt-grid-bg min-h-dvh w-full px-4 py-6 sm:px-8 sm:py-10">
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link href="/" className={LINK}>
+            Back to the home menu
+          </Link>
+          <SoundControl />
+        </div>
 
-      <Choice
-        label="Course"
-        value={course}
-        options={COURSES.map((id) => [id, COURSE_INFO[id].name] as const)}
-        onChange={(value) => {
-          setCourse(value);
-          setPage(1);
-        }}
-      />
-      <Choice
-        label="Direction"
-        value={direction}
-        options={DIRECTIONS.map((id) => [id, directionLabel(course, id)] as const)}
-        onChange={(value) => {
-          setDirection(value);
-          setPage(1);
-        }}
-      />
+        <header className="flex flex-col gap-1.5 border-b border-[#222428]/15 pb-4">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#5A5F6B]">
+            Time Attack // Top 100 Standings
+          </p>
+          <h1 className="text-3xl font-bold uppercase tracking-[-0.03em] text-[#222428] sm:text-4xl">
+            Leaderboard
+          </h1>
+        </header>
 
-      {content()}
+        <section className="dt-panel flex flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <Choice
+            label="Course"
+            value={course}
+            options={COURSES.map((id) => [id, COURSE_INFO[id].name] as const)}
+            onChange={(value) => {
+              setCourse(value);
+              setPage(1);
+            }}
+          />
+          <Choice
+            label="Direction"
+            value={direction}
+            options={DIRECTIONS.map((id) => [id, directionLabel(course, id)] as const)}
+            onChange={(value) => {
+              setDirection(value);
+              setPage(1);
+            }}
+          />
+        </section>
 
-      <Link href="/" className={LINK}>
-        Back to the home menu
-      </Link>
+        {content()}
+      </div>
     </main>
   );
 }

@@ -4,7 +4,7 @@
  */
 import { pointAt, type Track } from "../track/track";
 import { addRun, visibleRuns } from "./road";
-import { INK, PANEL, YELLOW } from "./theme";
+import { AMBER, INK, PANEL, PANEL_HIGHLIGHT, SHIFT_RED } from "./theme";
 import type { Pose } from "./world";
 
 /** Where the car sits, as a share of the diameter from the top. */
@@ -16,9 +16,8 @@ const ANCHOR_Y = 0.72;
 const AHEAD = 260;
 /** Narrowest the road is drawn, in minimap pixels. */
 const MIN_ROAD = 8;
-const ROAD = "#e9ecf3";
-const GLOW = "rgba(120, 200, 255, 0.28)";
-const RED = "#ff4d4d";
+const ROAD = "#383c45";
+const HALO = "rgba(34, 36, 40, 0.14)";
 
 export interface MinimapView {
   /** World position shown at the anchor. */
@@ -77,7 +76,7 @@ function drawMark(
   ctx.translate(at.x, at.y);
   ctx.rotate(at.heading);
   if (color) {
-    const thickness = 3 / view.scale;
+    const thickness = 3.5 / view.scale;
     ctx.fillStyle = color;
     ctx.fillRect(-thickness / 2, -width / 2, thickness, width);
   } else {
@@ -101,8 +100,8 @@ function drawRoad(ctx: CanvasRenderingContext2D, track: Track, view: MinimapView
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
   const layers: [number, string][] = [
-    [10, GLOW],
-    [4, INK],
+    [9, HALO],
+    [3, INK],
     [0, ROAD],
   ];
   for (const [border, color] of layers) {
@@ -112,11 +111,11 @@ function drawRoad(ctx: CanvasRenderingContext2D, track: Track, view: MinimapView
   }
 
   // Start line, then any section and finish lines.
-  drawMark(ctx, track, view, track.startDistance, width, INK);
+  drawMark(ctx, track, view, track.startDistance, width, "#ffffff");
   if (track.closed) return;
   track.sectionEnds.forEach((end, i) => {
     const finish = i === track.sectionEnds.length - 1;
-    drawMark(ctx, track, view, track.startDistance + end, width, finish ? null : YELLOW);
+    drawMark(ctx, track, view, track.startDistance + end, width, finish ? null : AMBER);
   });
 }
 
@@ -129,13 +128,13 @@ function drawArrow(ctx: CanvasRenderingContext2D, x: number, y: number) {
   ctx.lineTo(x - 8, y + 9);
   ctx.closePath();
   ctx.lineJoin = "round";
-  ctx.lineWidth = 6;
+  ctx.lineWidth = 5;
   ctx.strokeStyle = INK;
   ctx.stroke();
-  ctx.lineWidth = 3;
+  ctx.lineWidth = 2.5;
   ctx.strokeStyle = "#ffffff";
   ctx.stroke();
-  ctx.fillStyle = RED;
+  ctx.fillStyle = SHIFT_RED;
   ctx.fill();
 }
 
@@ -169,8 +168,13 @@ export function drawMinimap(
 
   ctx.save();
   disc();
-  ctx.lineWidth = 5;
-  ctx.strokeStyle = YELLOW;
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = INK;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(x + radius, y + radius, radius - 2, 0, Math.PI * 2);
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = PANEL_HIGHLIGHT;
   ctx.stroke();
   drawArrow(ctx, x + view.anchorX, y + view.anchorY);
   ctx.restore();

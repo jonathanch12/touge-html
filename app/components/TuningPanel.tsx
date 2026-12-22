@@ -36,17 +36,17 @@ export default function TuningPanel({ storage, copyValues, onBack }: Props) {
 
   return (
     <>
-      <div className="text-sm">
+      <div className="divide-y divide-[#222428]/10 font-mono text-xs">
         {TUNABLE_KEYS.map((key) => {
           const [min, max, step] = HANDLING_RANGES[key];
           return (
-            <label key={key} className="mb-2 block">
-              <span className="flex justify-between">
-                <span>{key}</span>
-                <span>{values[key]}</span>
+            <label key={key} className="block py-2 first:pt-0">
+              <span className="dt-tabular mb-1 flex justify-between">
+                <span className="text-[#5A5F6B]">{key}</span>
+                <span className="font-bold text-[#222428]">{values[key]}</span>
               </span>
               <input
-                className="w-full accent-yellow-400"
+                className="w-full cursor-pointer accent-[#FF6B00]"
                 type="range"
                 min={min}
                 max={max}
@@ -58,7 +58,7 @@ export default function TuningPanel({ storage, copyValues, onBack }: Props) {
           );
         })}
       </div>
-      <div className="flex justify-center gap-2">
+      <div className="flex justify-center gap-2 pt-1">
         <button
           className={SECONDARY}
           onClick={() => {

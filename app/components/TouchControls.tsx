@@ -7,7 +7,7 @@ import { BUTTON_MAX, touchButtons, type Square } from "@/game/render/layout";
 import { useWindowSize } from "@/lib/client/device";
 
 const BUTTON =
-  "absolute z-10 flex touch-none select-none items-center justify-center bg-black/50 font-bold text-white";
+  "dt-snap absolute z-10 flex touch-none select-none items-center justify-center border border-[#222428]/25 bg-[#F6F5F2]/78 font-mono font-bold text-[#222428] shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_6px_16px_rgba(34,36,40,0.16)] backdrop-blur-md active:border-[#FF6B00] active:bg-[#FF6B00] active:text-white";
 
 /** Which way the triangle points, turned from "up". */
 const TRIANGLES: Partial<Record<Control, number>> = {
@@ -111,7 +111,10 @@ export default function TouchControls({
               />
             </svg>
           ) : (
-            <span style={{ fontSize: (15 * buttons.drift.size) / BUTTON_MAX }}>
+            <span
+              className="tracking-[0.06em]"
+              style={{ fontSize: (14 * buttons.drift.size) / BUTTON_MAX }}
+            >
               DRIFT
             </span>
           )}
@@ -125,7 +128,7 @@ export default function TouchControls({
           className={BUTTON}
           style={{
             ...place(buttons.lights),
-            fontSize: (15 * buttons.lights.size) / BUTTON_MAX,
+            fontSize: (14 * buttons.lights.size) / BUTTON_MAX,
           }}
           onPointerDown={(event) => {
             event.preventDefault();

@@ -3,13 +3,20 @@
  * shade and one highlight at most. All art is drawn in code from these values.
  */
 
-/** Outline colour used around cars, trees, signs and text. */
-export const INK = "#1c2230";
+/** Outline colour used around cars, trees, signs and text (Machined Slate). */
+export const INK = "#222428";
 /** Outline thickness in metres. */
 export const OUTLINE = 0.16;
+/** Iconic yellow used for car liveries and roadside arrow signs. */
 export const YELLOW = "#ffd23f";
-/** Background of the panels on the heads-up display. */
-export const PANEL = "rgba(20, 26, 40, 0.78)";
+/** Daylight Telemetry signal colours for HUD, minimap and peak cues. */
+export const AMBER = "#ff6b00";
+export const SHIFT_RED = "#e62e2d";
+/** Milky Mist translucent backdrop for heads-up display surfaces. */
+export const PANEL = "rgba(246, 245, 242, 0.86)";
+export const PANEL_BORDER = "rgba(34, 36, 40, 0.2)";
+export const PANEL_HIGHLIGHT = "rgba(255, 255, 255, 0.85)";
+export const MUTED_INK = "#5a5f6b";
 
 export type TreeKind = "pine" | "round" | "maple" | "bush" | "rock";
 

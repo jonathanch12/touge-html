@@ -19,7 +19,7 @@ import ResultsPanel from "./ResultsPanel";
 import SoundControl from "./SoundControl";
 import TouchControls from "./TouchControls";
 import TuningPanel from "./TuningPanel";
-import { Overlay, PRIMARY } from "./ui";
+import { Overlay, PRIMARY, SECONDARY } from "./ui";
 
 const DEVELOPMENT = process.env.NODE_ENV !== "production";
 
@@ -154,7 +154,7 @@ export default function RaceView(props: Props) {
       />
 
       {touchLayout === "none" && (
-        <p className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-slate-900/70 px-3 py-1 text-xs">
+        <p className="dt-panel pointer-events-none absolute bottom-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-3.5 py-1 font-mono text-[11px] font-medium text-[#222428]">
           R restart · Esc pause · C camera
           {setup.timeOfDay === "night" && " · L lights"}
         </p>
@@ -165,7 +165,7 @@ export default function RaceView(props: Props) {
       )}
 
       {state.paused && tuningOpen && (
-        <Overlay title="Tuning">
+        <Overlay kicker="Handling Setup" title="Tuning">
           <TuningPanel
             storage={storage}
             copyValues={DEVELOPMENT}
@@ -175,15 +175,15 @@ export default function RaceView(props: Props) {
       )}
 
       {state.paused && !tuningOpen && (
-        <Overlay title="Paused">
+        <Overlay kicker="Session" title="Paused">
           <button className={PRIMARY} onClick={() => raceRef.current?.setPaused(false)}>
             Resume
           </button>
-          <button className={PRIMARY} onClick={() => raceRef.current?.restart()}>
+          <button className={SECONDARY} onClick={() => raceRef.current?.restart()}>
             Restart
           </button>
           <button
-            className={PRIMARY}
+            className={SECONDARY}
             onClick={() =>
               raceRef.current?.setCameraMode(cameraMode === "rotate" ? "fixed" : "rotate")
             }
@@ -191,7 +191,7 @@ export default function RaceView(props: Props) {
             Camera: {cameraMode === "rotate" ? "rotating" : "fixed"}
           </button>
           <button
-            className={PRIMARY}
+            className={SECONDARY}
             onClick={() => {
               const quality = nextQuality(props.quality);
               initialQuality.current = quality;
@@ -201,23 +201,33 @@ export default function RaceView(props: Props) {
           >
             Graphics: {QUALITY_LABELS[props.quality]}
           </button>
-          <button className={PRIMARY} onClick={() => setTuningOpen(true)}>
+          <button className={SECONDARY} onClick={() => setTuningOpen(true)}>
             Tuning
           </button>
           <SoundControl className="justify-center" />
-          <button className={PRIMARY} onClick={props.onMainMenu}>
+          <button
+            className={`${SECONDARY} hover:border-[#E62E2D] hover:text-[#E62E2D]`}
+            onClick={props.onMainMenu}
+          >
             Quit
           </button>
         </Overlay>
       )}
 
       {upright && (
-        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-6 bg-slate-950 p-6 text-center">
-          <h2 className="text-2xl font-bold text-yellow-400">Rotate your device</h2>
-          <p className="text-slate-300">Racing is played in landscape.</p>
-          <button className={PRIMARY} onClick={props.onMainMenu}>
-            Quit
-          </button>
+        <div className="dt-grid-bg absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#F6F5F2] p-6 text-center">
+          <div className="dt-panel-strong flex max-w-xs flex-col items-center gap-4 rounded-2xl p-6">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[#FF6B00]">
+              Orientation
+            </p>
+            <h2 className="text-2xl font-bold uppercase tracking-[-0.02em] text-[#222428]">
+              Rotate your device
+            </h2>
+            <p className="text-sm text-[#5A5F6B]">Racing is played in landscape.</p>
+            <button className={PRIMARY} onClick={props.onMainMenu}>
+              Quit
+            </button>
+          </div>
         </div>
       )}
 

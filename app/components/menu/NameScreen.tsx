@@ -55,14 +55,22 @@ export default function NameScreen(props: {
 
   return (
     <Screen
+      kicker={restoring ? "Driver Registry // Recovery" : "Driver Registry // Entry"}
       title={restoring ? "Restore your name" : "Enter your name"}
       notice={reason(props.identity)}
+      maxWidth="max-w-lg"
     >
-      <form onSubmit={submit} className="flex flex-col items-center gap-3" noValidate>
-        <label className="flex flex-col items-center gap-2 text-center text-sm text-slate-300">
-          {restoring
-            ? "Recovery code"
-            : `Up to ${NAME_MAX_LENGTH} letters, numbers or spaces. It cannot be changed later.`}
+      <form
+        onSubmit={submit}
+        className="dt-panel flex flex-col items-center gap-4 rounded-2xl p-6 sm:p-8"
+        noValidate
+      >
+        <label className="flex w-full flex-col items-center gap-3 text-center font-mono text-xs text-[#5A5F6B]">
+          <span>
+            {restoring
+              ? "Recovery code"
+              : `Up to ${NAME_MAX_LENGTH} letters, numbers or spaces. It cannot be changed later.`}
+          </span>
           <input
             // remount when switching, so the field is focused again
             key={String(restoring)}
@@ -76,12 +84,15 @@ export default function NameScreen(props: {
               setError(null);
             }}
             aria-invalid={error !== null}
-            className={`rounded-lg border-2 border-yellow-400 bg-slate-900 px-3 py-2 text-center text-xl font-bold text-white ${
-              restoring ? "w-72 uppercase" : "w-48"
-            }`}
+            className={`dt-snap dt-tabular rounded-lg border bg-white/85 px-4 py-2.5 text-center font-mono text-xl font-bold tracking-[0.14em] text-[#222428] focus:border-[#FF6B00] focus:bg-white ${
+              error !== null ? "border-[#E62E2D]" : "border-[#222428]/25"
+            } ${restoring ? "w-full max-w-xs uppercase" : "w-52"}`}
           />
         </label>
-        <p role="alert" className="min-h-5 text-sm text-red-300">
+        <p
+          role="alert"
+          className="min-h-5 text-center font-mono text-xs font-medium text-[#E62E2D]"
+        >
           {error}
         </p>
         <button className={PRIMARY} disabled={busy}>
@@ -89,12 +100,14 @@ export default function NameScreen(props: {
         </button>
       </form>
 
-      <button className={LINK} onClick={switchMode}>
-        {restoring ? "Choose a new name instead" : "Restore my name"}
-      </button>
-      <button className={LINK} onClick={props.onBack}>
-        Back
-      </button>
+      <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+        <button className={LINK} onClick={props.onBack}>
+          Back
+        </button>
+        <button className={LINK} onClick={switchMode}>
+          {restoring ? "Choose a new name instead" : "Restore my name"}
+        </button>
+      </div>
     </Screen>
   );
 }

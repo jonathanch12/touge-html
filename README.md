@@ -251,7 +251,7 @@ All sounds are generated in code with the Web Audio API; there are no audio file
 - **Engine:** pitch follows speed through five simulated gears. Each car has its own mix
   of waves, tone, burble and turbo whistle (`game/audio/model.ts`)
 - **Race:** tyre screech while drifting, impact sounds on guardrail hits, and countdown
-  and GO beeps. Menu buttons click
+  and GO beeps. Menu buttons play a crisp synthesized arcade-racer blip (`game/audio/sounds.ts`)
 - **Controls:** mute and volume are on the menus, the leaderboard page and the pause menu,
   and are saved in the browser
 - Audio starts with the first click or key press, as browsers require, and stops on pause,
@@ -372,4 +372,4 @@ unlikely ones.
 
 The changelog of this project which covers recent updates and improvements can be seen in `CHANGELOG.md`.
 
-Current version: 2.0.0 (22 December 2026): Daylight Telemetry visual redesign
+Current version: 2.0.1 (22 December 2026): Arcade menu click sound

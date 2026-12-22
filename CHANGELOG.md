@@ -2,6 +2,11 @@
 
 Newest first.
 
+### 2.0.1 (22 December 2026): Arcade menu click sound
+- Replaced the soft triangle menu blip (`playClick()` in `game/audio/sounds.ts`) with a crisp
+  arcade-racer menu synth: a resonant low-pass filtered square-wave upward pitch snap, a subtle
+  triangle sub-harmonic body and a short high-passed microswitch noise tick
+
 ### 2.0.0 (22 December 2026): Daylight Telemetry visual redesign
 - Redesigned the UI, menus, leaderboard, race HUD, overlays, mobile touch controls, favicon
   and development track editor around the **Daylight Telemetry** style: Warm Alabaster

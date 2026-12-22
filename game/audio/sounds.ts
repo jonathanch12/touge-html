@@ -94,14 +94,67 @@ export function playImpact(
   });
 }
 
-/** A soft blip for menu buttons. */
+/**
+ * Crisp Japanese arcade-racer menu blip: filtered square-wave pitch snap with a
+ * subtle sub-harmonic body and microswitch noise tick.
+ */
 export function playClick(output: Output | null) {
   if (!ready(output)) return;
-  tone(output, output.master, {
-    type: "triangle",
-    hz: 660,
-    endHz: 990,
-    seconds: 0.08,
-    level: 0.2,
-  });
+  const { context, master, noise } = output;
+  const now = context.currentTime;
+  const duration = 0.068;
+
+  // Resonant lowpass filter tames raw square harmonics into a clean NAOMI-era synth chirp.
+  const filter = context.createBiquadFilter();
+  filter.type = "lowpass";
+  filter.Q.value = 2.2;
+  filter.frequency.setValueAtTime(4200, now);
+  filter.frequency.exponentialRampToValueAtTime(1600, now + duration);
+
+  const mainGain = context.createGain();
+  mainGain.gain.setValueAtTime(0, now);
+  mainGain.gain.linearRampToValueAtTime(0.18, now + 0.002);
+  mainGain.gain.setValueAtTime(0.16, now + 0.018);
+  mainGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+  filter.connect(mainGain);
+  mainGain.connect(master);
+
+  // Primary digital pulse: quick upward pitch snap (E6 -> A6).
+  const lead = context.createOscillator();
+  lead.type = "square";
+  lead.frequency.setValueAtTime(1320, now);
+  lead.frequency.exponentialRampToValueAtTime(1760, now + 0.016);
+  lead.connect(filter);
+  lead.start(now);
+  lead.stop(now + duration);
+
+  // Subtle lower harmonic for punchy arcade cabinet body.
+  const body = context.createOscillator();
+  body.type = "triangle";
+  body.frequency.setValueAtTime(880, now);
+  body.frequency.exponentialRampToValueAtTime(1175, now + 0.016);
+  const bodyGain = context.createGain();
+  bodyGain.gain.setValueAtTime(0, now);
+  bodyGain.gain.linearRampToValueAtTime(0.1, now + 0.002);
+  bodyGain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+  body.connect(bodyGain);
+  bodyGain.connect(master);
+  body.start(now);
+  body.stop(now + 0.045);
+
+  // Microswitch click transient at t = 0.
+  const tick = context.createBufferSource();
+  tick.buffer = noise;
+  const hp = context.createBiquadFilter();
+  hp.type = "highpass";
+  hp.frequency.value = 2600;
+  const tickGain = context.createGain();
+  tickGain.gain.setValueAtTime(0.07, now);
+  tickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.014);
+  tick.connect(hp);
+  hp.connect(tickGain);
+  tickGain.connect(master);
+  tick.start(now, Math.random() * 0.5);
+  tick.stop(now + 0.014);
 }

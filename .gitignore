@@ -13,6 +13,10 @@
 # testing
 /coverage
 
+# local
+local
+planning
+
 # next.js
 /.next/
 /out/

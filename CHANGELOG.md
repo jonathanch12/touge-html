@@ -2,6 +2,30 @@
 
 Newest first.
 
+### 2.1.0 (23 December 2026): VS Bot mode, pedal telemetry indicators & course overview map
+- Added **VS Bot** single-player rival mode with three pure-driving AI difficulties (`Easy`,
+  `Medium`, `Hard`) differing strictly by pace and cornering precision — no catch-up boost /
+  rubber-banding
+- Added side-by-side grid starts, physical car-to-car collisions (`resolveCarCollision`), random
+  rival car selection from the existing roster, rival night headlights/taillights and a rival
+  marker on the radar minimap
+- Added VS Bot HUD telemetry: `1ST` / `2ND` position label on the right side of the Driver info
+  box, a matching stacked Bot info box below it (`Bot // Easy|Medium|Hard`, bot car and live
+  signed distance gap in metres), and a 5-second post-finish window (figure-8 waiting indicator
+  when the player finishes first, or top-centre 5-second finish countdown below the time box when
+  the bot finishes first) with automatic `DNF` cutoff
+- VS Bot runs are purely interactive (never submitted to the database or Time Trial leaderboards)
+  and show `WIN` / `LOSE`, player time (or `DNF`) and bot time (or `DNF`)
+- Added segmented **Brake** (left, red: `S` / `Down` / touch Down) and **Accelerate** (right,
+  blue: `W` / `Up` / touch Up) vertical pedal telemetry bars immediately to the left of the
+  speedometer on both desktop and mobile, with fluid bottom-to-top fill animation in the Daylight
+  Telemetry style
+- Updated the menu flow to `START` → Name Entry (first visit) → **Mode Select (`VS Bot` /
+  `Time Trial`)** → Car Select → Course Select → Loading → Race
+- Added an overall **Course Layout** SVG map preview (track outline, start/finish, sections and
+  direction arrows) on the Course Select screen for both modes, alongside the Bot Difficulty
+  selector in VS Bot mode
+
 ### 2.0.1 (22 December 2026): Arcade menu click sound
 - Replaced the soft triangle menu blip (`playClick()` in `game/audio/sounds.ts`) with a crisp
   arcade-racer menu synth: a resonant low-pass filtered square-wave upward pitch snap, a subtle

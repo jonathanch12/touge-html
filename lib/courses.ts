@@ -32,6 +32,12 @@ export type CarId = (typeof CARS)[number];
 export const TIMES_OF_DAY = ["day", "night"] as const;
 export type TimeOfDay = (typeof TIMES_OF_DAY)[number];
 
+export const GAME_MODES = ["time-trial", "vs-bot"] as const;
+export type GameMode = (typeof GAME_MODES)[number];
+
+export const BOT_DIFFICULTIES = ["easy", "medium", "hard"] as const;
+export type BotDifficulty = (typeof BOT_DIFFICULTIES)[number];
+
 export const SECTION_COUNTS: Record<CourseId, number> = {
   "lake-haruna": 2,
   haruna: 3,

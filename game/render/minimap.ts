@@ -138,6 +138,49 @@ function drawArrow(ctx: CanvasRenderingContext2D, x: number, y: number) {
   ctx.fill();
 }
 
+/** The rival car marker in VS Bot mode, clamped to the radar rim when distant. */
+function drawRivalMarker(
+  ctx: CanvasRenderingContext2D,
+  view: MinimapView,
+  rival: Pose,
+  originX: number,
+  originY: number,
+  radius: number,
+) {
+  const pt = toMinimap(view, rival.x, rival.y);
+  const cx = radius;
+  const cy = radius;
+  const dx = pt.x - cx;
+  const dy = pt.y - cy;
+  const dist = Math.hypot(dx, dy);
+  const maxR = radius - 9;
+  const clamped = dist > maxR;
+  const drawX = originX + (clamped ? cx + (dx / dist) * maxR : pt.x);
+  const drawY = originY + (clamped ? cy + (dy / dist) * maxR : pt.y);
+
+  ctx.save();
+  ctx.globalAlpha = clamped ? 0.85 : 1;
+  ctx.translate(drawX, drawY);
+  // Rotate marker to show rival's heading on the rotated radar.
+  ctx.rotate(rival.heading + view.rotation + Math.PI / 2);
+  ctx.beginPath();
+  ctx.moveTo(0, -8);
+  ctx.lineTo(6, 6);
+  ctx.lineTo(0, 2.5);
+  ctx.lineTo(-6, 6);
+  ctx.closePath();
+  ctx.lineJoin = "round";
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = INK;
+  ctx.stroke();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "#ffffff";
+  ctx.stroke();
+  ctx.fillStyle = "#0A84FF";
+  ctx.fill();
+  ctx.restore();
+}
+
 /** Draw the radar in a disc of diameter `size` whose square starts at (x, y). */
 export function drawMinimap(
   ctx: CanvasRenderingContext2D,
@@ -146,6 +189,7 @@ export function drawMinimap(
   x: number,
   y: number,
   size: number,
+  rival?: Pose,
 ) {
   const view = minimapView(pose, size);
   const radius = size / 2;
@@ -176,6 +220,7 @@ export function drawMinimap(
   ctx.lineWidth = 1;
   ctx.strokeStyle = PANEL_HIGHLIGHT;
   ctx.stroke();
+  if (rival) drawRivalMarker(ctx, view, rival, x, y, radius);
   drawArrow(ctx, x + view.anchorX, y + view.anchorY);
   ctx.restore();
 }

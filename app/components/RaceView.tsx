@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { courseHandling } from "@/game/core/handling";
 import { prepareTuning, tuning } from "@/game/core/tuning";
 import { createRace, type Race, type RaceState } from "@/game/engine";
 import type { Result } from "@/game/race/session";
@@ -14,19 +15,31 @@ import { useTouchLayout } from "@/lib/client/device";
 import type { IdentityStore } from "@/lib/client/identity";
 import { saveRun, startTicket, type SaveStatus, type Ticket } from "@/lib/client/run";
 import type { GameStorage } from "@/lib/client/storage";
-import type { CarId, CourseId, DirectionId, TimeOfDay } from "@/lib/courses";
-import ResultsPanel from "./ResultsPanel";
+import type {
+  BotDifficulty,
+  CarId,
+  CourseId,
+  DirectionId,
+  GameMode,
+  TimeOfDay,
+} from "@/lib/courses";
+import ResultsPanel, { VsBotResultsPanel } from "./ResultsPanel";
 import SoundControl from "./SoundControl";
 import TouchControls from "./TouchControls";
 import TuningPanel from "./TuningPanel";
 import { Overlay, PRIMARY, SECONDARY } from "./ui";
 
 const DEVELOPMENT = process.env.NODE_ENV !== "production";
+/** Figure-8 infinity path reused for the 5-second VS Bot finish wait indicator. */
+const INFINITY_PATH =
+  "M100 50 C 120 20, 185 10, 185 50 S 120 80, 100 50 C 80 20, 15 10, 15 50 S 80 80, 100 50 Z";
 
 /** Everything about a race that stays the same from one retry to the next. */
 export interface RaceSetup {
   track: Track;
   hud: HudInfo;
+  mode: GameMode;
+  bot: { difficulty: BotDifficulty; car: CarId } | null;
   course: CourseId;
   direction: DirectionId;
   car: CarId;
@@ -63,6 +76,8 @@ export default function RaceView(props: Props) {
     phase: "countdown",
     paused: false,
     result: null,
+    vsResult: null,
+    waitingForBot: false,
   });
   const [finish, setFinish] = useState<Finish | null>(null);
   const [best, setBest] = useState<BestState>(LOADING);
@@ -98,6 +113,13 @@ export default function RaceView(props: Props) {
       night: timeOfDay === "night",
       cameraMode: initialCamera.current,
       quality: initialQuality.current,
+      bot: setup.bot
+        ? {
+            difficulty: setup.bot.difficulty,
+            car: setup.bot.car,
+            handling: courseHandling(course),
+          }
+        : undefined,
       onChange: (next) => {
         setState(next);
         // pausing again starts on the main pause page
@@ -110,11 +132,14 @@ export default function RaceView(props: Props) {
       onRunStart: () => {
         run++;
         setFinish(null);
+        // VS Bot runs never submit to the database or leaderboards.
+        if (setup.mode === "vs-bot") return;
         ticket = startTicket(api, identity, board, track.revision);
         // after the ticket, which claims a name still waiting to be claimed
         void ticket.then(loadBest);
       },
       onFinish: async (result) => {
+        if (setup.mode === "vs-bot") return;
         const finished = run;
         setFinish({ result, save: { state: "saving" } });
         // sent even if the player has already moved on
@@ -161,7 +186,52 @@ export default function RaceView(props: Props) {
       )}
 
       {touchLayout === "landscape" && !state.paused && state.phase !== "finished" && (
-        <TouchControls race={raceRef} night={setup.timeOfDay === "night"} />
+        <TouchControls
+          race={raceRef}
+          night={setup.timeOfDay === "night"}
+          hasBot={Boolean(setup.bot)}
+        />
+      )}
+
+      {state.waitingForBot && !state.paused && (
+        <div
+          role="status"
+          className="dt-panel pointer-events-none absolute left-1/2 top-1/2 z-20 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-2 rounded-2xl px-6 py-4"
+        >
+          <svg viewBox="0 0 200 100" className="w-36" aria-hidden="true">
+            <path
+              d={INFINITY_PATH}
+              fill="none"
+              stroke="rgba(34, 36, 40, 0.16)"
+              strokeWidth="10"
+            />
+            <path
+              d={INFINITY_PATH}
+              fill="none"
+              stroke="#222428"
+              strokeWidth="1.5"
+              strokeDasharray="4 4"
+            />
+            {Array.from({ length: 5 }, (_, i) => (
+              <circle
+                key={i}
+                r={i === 0 ? 6 : 4.5}
+                fill={i === 0 ? "#E62E2D" : "#FF6B00"}
+                opacity={1 - i * 0.16}
+              >
+                <animateMotion
+                  path={INFINITY_PATH}
+                  dur="1.8s"
+                  begin={`-${(1.8 - i * 0.08).toFixed(2)}s`}
+                  repeatCount="indefinite"
+                />
+              </circle>
+            ))}
+          </svg>
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#222428]">
+            Waiting for rival…
+          </p>
+        </div>
       )}
 
       {state.paused && tuningOpen && (
@@ -244,6 +314,15 @@ export default function RaceView(props: Props) {
           />
           {props.afterRace}
         </>
+      )}
+
+      {state.vsResult && (
+        <VsBotResultsPanel
+          result={state.vsResult}
+          onRetry={() => raceRef.current?.restart()}
+          onChangeCourse={props.onChangeCourse}
+          onMainMenu={props.onMainMenu}
+        />
       )}
     </main>
   );

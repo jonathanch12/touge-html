@@ -1,8 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { pickRandomBotCar } from "@/game/core/bot";
 import { buildTrack } from "@/game/track/track";
-import { CAR_INFO, COURSE_INFO, directionLabel, TIME_OF_DAY_LABELS } from "@/lib/catalog";
+import {
+  BOT_DIFFICULTY_LABELS,
+  CAR_INFO,
+  COURSE_INFO,
+  directionLabel,
+  TIME_OF_DAY_LABELS,
+} from "@/lib/catalog";
 import { identityStore, INITIAL_IDENTITY, type Identity } from "@/lib/client/identity";
 import { DEFAULT_CHOICES, storage, type Choices } from "@/lib/client/storage";
 import { TRACKS } from "@/tracks";
@@ -10,12 +17,13 @@ import CarScreen from "./menu/CarScreen";
 import CourseScreen from "./menu/CourseScreen";
 import HomeScreen from "./menu/HomeScreen";
 import LoadingScreen from "./menu/LoadingScreen";
+import ModeScreen from "./menu/ModeScreen";
 import NameScreen from "./menu/NameScreen";
 import RecoveryCodeDialog from "./menu/RecoveryCodeDialog";
 import RaceView, { type RaceSetup } from "./RaceView";
 import SoundControl, { useSound } from "./SoundControl";
 
-type Step = "home" | "name" | "car" | "course" | "loading" | "race";
+type Step = "home" | "name" | "mode" | "car" | "course" | "loading" | "race";
 
 const nameOf = (identity: Identity) =>
   identity.status === "registered" || identity.status === "offline"
@@ -62,9 +70,9 @@ export default function GameApp() {
   );
   const startRace = useCallback(() => setStep("race"), []);
 
-  const chooseCar = () => {
+  const chooseMode = () => {
     setChoices(storage.loadChoices());
-    setStep("car");
+    setStep("mode");
   };
 
   const start = async () => {
@@ -72,13 +80,14 @@ export default function GameApp() {
     const who = await identityStore.refresh();
     setBusy(false);
     // returning players skip name entry
-    if (nameOf(who)) chooseCar();
+    if (nameOf(who)) chooseMode();
     else setStep("name");
   };
 
   const load = () => {
-    const { course, direction, car, timeOfDay } = choices;
+    const { mode, botDifficulty, course, direction, car, timeOfDay } = choices;
     const data = TRACKS[course];
+    const botCar = mode === "vs-bot" ? pickRandomBotCar() : null;
     setSetup({
       track: buildTrack(data, direction),
       hud: {
@@ -88,7 +97,15 @@ export default function GameApp() {
         directionLabel: directionLabel(course, direction),
         timeOfDay: TIME_OF_DAY_LABELS[timeOfDay],
         personalBest: "…",
+        bot: botCar
+          ? {
+              difficultyLabel: BOT_DIFFICULTY_LABELS[botDifficulty],
+              carName: CAR_INFO[botCar].name,
+            }
+          : undefined,
       },
+      mode,
+      bot: botCar ? { difficulty: botDifficulty, car: botCar } : null,
       course,
       direction,
       car,
@@ -128,7 +145,19 @@ export default function GameApp() {
             identity={identity}
             onClaim={identityStore.claim}
             onRecover={identityStore.recover}
-            onDone={chooseCar}
+            onDone={chooseMode}
+            onBack={() => setStep("home")}
+          />
+        );
+      case "mode":
+        return (
+          <ModeScreen
+            mode={choices.mode}
+            notice={offlineNotice(identity)}
+            onSelect={(mode) => {
+              change({ mode });
+              setStep("car");
+            }}
             onBack={() => setStep("home")}
           />
         );
@@ -140,7 +169,7 @@ export default function GameApp() {
             onChange={(car) => change({ car })}
             // a pending name can turn out to be taken while the player is choosing
             onNext={() => setStep(identity.status === "none" ? "name" : "course")}
-            onBack={() => setStep("home")}
+            onBack={() => setStep("mode")}
           />
         );
       case "course":

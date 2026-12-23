@@ -1,9 +1,11 @@
 /** Names and labels shown in menus, the HUD and the leaderboard. */
 import {
   isLoopCourse,
+  type BotDifficulty,
   type CarId,
   type CourseId,
   type DirectionId,
+  type GameMode,
   type TimeOfDay,
 } from "./courses";
 
@@ -35,4 +37,15 @@ export const CAR_INFO: Record<CarId, { name: string }> = {
 export const TIME_OF_DAY_LABELS: Record<TimeOfDay, "Day" | "Night"> = {
   day: "Day",
   night: "Night",
+};
+
+export const GAME_MODE_LABELS: Record<GameMode, string> = {
+  "vs-bot": "VS Bot",
+  "time-trial": "Time Trial",
+};
+
+export const BOT_DIFFICULTY_LABELS: Record<BotDifficulty, string> = {
+  easy: "Easy",
+  medium: "Medium",
+  hard: "Hard",
 };

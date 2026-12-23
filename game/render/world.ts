@@ -122,6 +122,7 @@ function drawSign(ctx: CanvasRenderingContext2D, sign: Sign) {
 export interface SceneOptions {
   track: Track;
   car: CarId;
+  botCar?: CarId;
   night: boolean;
   quality: Quality;
 }
@@ -133,12 +134,13 @@ export interface Frame {
   /** The car's lights, which matter at night. */
   lights: boolean;
   effects: Effects;
+  bot?: { pose: Pose; braking: boolean; effects: Effects };
   width: number;
   height: number;
 }
 
 /** Prepare everything that does not change during a race. */
-export function createScene({ track, car: carId, night, quality }: SceneOptions) {
+export function createScene({ track, car: carId, botCar, night, quality }: SceneOptions) {
   const detail = DETAIL[quality];
   const path = centreLine(track);
   const theme = themeFor(track.id);
@@ -372,6 +374,7 @@ export function createScene({ track, car: carId, night, quality }: SceneOptions)
       }
 
       drawMarks(ctx, effects);
+      if (frame.bot) drawMarks(ctx, frame.bot.effects);
       for (const sign of scenery.signs) {
         if (seen(sign.x, sign.y, 2)) drawSign(ctx, sign);
       }
@@ -387,19 +390,28 @@ export function createScene({ track, car: carId, night, quality }: SceneOptions)
         );
       });
 
-      if (detail.smoke) drawSmoke(ctx, effects);
-      ctx.save();
-      ctx.translate(car.x, car.y);
-      ctx.rotate(car.heading);
-      // A soft shadow lifts the car off the road.
-      if (detail.extras) {
-        ctx.fillStyle = "rgba(10, 14, 24, 0.3)";
-        ctx.beginPath();
-        ctx.roundRect(-2.1, -0.85, 4.5, 2.1, 0.7);
-        ctx.fill();
+      if (detail.smoke) {
+        drawSmoke(ctx, effects);
+        if (frame.bot) drawSmoke(ctx, frame.bot.effects);
       }
-      drawCar(ctx, carId);
-      ctx.restore();
+
+      const drawVehicle = (pose: Pose, id: CarId) => {
+        ctx.save();
+        ctx.translate(pose.x, pose.y);
+        ctx.rotate(pose.heading);
+        // A soft shadow lifts the car off the road.
+        if (detail.extras) {
+          ctx.fillStyle = "rgba(10, 14, 24, 0.3)";
+          ctx.beginPath();
+          ctx.roundRect(-2.1, -0.85, 4.5, 2.1, 0.7);
+          ctx.fill();
+        }
+        drawCar(ctx, id);
+        ctx.restore();
+      };
+
+      if (frame.bot && botCar) drawVehicle(frame.bot.pose, botCar);
+      drawVehicle(car, carId);
 
       if (mist) {
         ctx.globalAlpha = 0.28;

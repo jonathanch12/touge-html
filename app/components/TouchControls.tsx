@@ -49,9 +49,11 @@ const controlAt = (x: number, y: number) =>
 export default function TouchControls({
   race,
   night,
+  hasBot = false,
 }: {
   race: React.RefObject<Race | null>;
   night: boolean;
+  hasBot?: boolean;
 }) {
   const { width, height } = useWindowSize();
   /** The control each finger is holding. */
@@ -67,7 +69,7 @@ export default function TouchControls({
     };
   }, [race]);
 
-  const buttons = touchButtons(width, height);
+  const buttons = touchButtons(width, height, hasBot);
 
   const hold = (finger: number, control: Control) => {
     fingers.current.set(finger, control);

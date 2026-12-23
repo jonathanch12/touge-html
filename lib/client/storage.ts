@@ -4,13 +4,17 @@
  * The secret key is not here; it is in a cookie that scripts cannot read.
  */
 import {
+  BOT_DIFFICULTIES,
   CARS,
   COURSES,
   DIRECTIONS,
+  GAME_MODES,
   TIMES_OF_DAY,
+  type BotDifficulty,
   type CarId,
   type CourseId,
   type DirectionId,
+  type GameMode,
   type TimeOfDay,
 } from "@/lib/courses";
 import { isOneOf, normaliseName } from "@/lib/validation";
@@ -19,7 +23,11 @@ import { QUALITIES, type Quality } from "@/game/render/quality";
 import type { CameraMode } from "@/game/render/world";
 import { isAllowed, TUNABLE_KEYS, type TunedValues } from "@/game/core/tuning";
 
+export type { BotDifficulty, GameMode };
+
 export interface Choices {
+  mode: GameMode;
+  botDifficulty: BotDifficulty;
   car: CarId;
   course: CourseId;
   direction: DirectionId;
@@ -29,6 +37,8 @@ export interface Choices {
 }
 
 export const DEFAULT_CHOICES: Choices = {
+  mode: "time-trial",
+  botDifficulty: "medium",
   car: "86",
   course: "lake-haruna",
   direction: "forward",
@@ -74,6 +84,12 @@ export function createStorage(backend: () => Backend = () => window.localStorage
     const pick = <T extends string>(values: readonly T[], value: unknown, or: T) =>
       isOneOf(values, value) ? value : or;
     return {
+      mode: pick(GAME_MODES, saved.mode, DEFAULT_CHOICES.mode),
+      botDifficulty: pick(
+        BOT_DIFFICULTIES,
+        saved.botDifficulty,
+        DEFAULT_CHOICES.botDifficulty,
+      ),
       car: pick(CARS, saved.car, DEFAULT_CHOICES.car),
       course: pick(COURSES, saved.course, DEFAULT_CHOICES.course),
       direction: pick(DIRECTIONS, saved.direction, DEFAULT_CHOICES.direction),

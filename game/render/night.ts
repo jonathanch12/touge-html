@@ -19,6 +19,8 @@ export interface NightFrame {
   braking: boolean;
   /** The car's lights. Off, only the brake lights still work. */
   lights: boolean;
+  /** Optional bot rival car (headlights always on at night). */
+  bot?: { pose: Pose; braking: boolean };
   width: number;
   height: number;
 }
@@ -77,7 +79,7 @@ export function createNight(track: Track, scenery: Scenery, detail: Detail) {
   };
 
   return function drawNight(ctx: CanvasRenderingContext2D, frame: NightFrame) {
-    const { camera, car, braking, lights, width, height } = frame;
+    const { camera, car, braking, lights, bot, width, height } = frame;
     const w = Math.ceil(width / shrinkBy);
     const h = Math.ceil(height / shrinkBy);
     if (canvas.width !== w || canvas.height !== h) {
@@ -92,8 +94,10 @@ export function createNight(track: Track, scenery: Scenery, detail: Detail) {
     dark.globalCompositeOperation = "destination-out";
     toWorld(dark, camera, shrinkBy);
     if (lights) cones(dark, lightCone, car);
+    if (bot) cones(dark, lightCone, bot.pose);
     dark.globalAlpha = 0.7;
     if (lights) around(dark, hole, car.x, car.y, 8);
+    if (bot) around(dark, hole, bot.pose.x, bot.pose.y, 8);
     for (const lamp of lamps) around(dark, hole, lamp.x, lamp.y, 13);
     dark.restore();
     ctx.drawImage(canvas, 0, 0, w * shrinkBy, h * shrinkBy);
@@ -102,39 +106,45 @@ export function createNight(track: Track, scenery: Scenery, detail: Detail) {
     ctx.save();
     toWorld(ctx, camera, 1);
     ctx.globalCompositeOperation = "lighter";
-    if (lights && detail.beamTint) {
+    if (detail.beamTint) {
       ctx.globalAlpha = 0.08;
-      cones(ctx, warmCone, car);
+      if (lights) cones(ctx, warmCone, car);
+      if (bot) cones(ctx, warmCone, bot.pose);
     }
     ctx.globalAlpha = 0.5;
     for (const lamp of lamps) around(ctx, amber, lamp.x, lamp.y, 2.5);
 
-    const cos = Math.cos(car.heading);
-    const sin = Math.sin(car.heading);
-    const back = CAR_LENGTH / 2;
-    for (const side of [-0.6, 0.6]) {
-      if (lights || braking) {
-        ctx.globalAlpha = braking ? 1 : 0.7;
+    const drawCarLights = (pose: Pose, isLightsOn: boolean, isBraking: boolean) => {
+      const cos = Math.cos(pose.heading);
+      const sin = Math.sin(pose.heading);
+      const back = CAR_LENGTH / 2;
+      for (const side of [-0.6, 0.6]) {
+        if (isLightsOn || isBraking) {
+          ctx.globalAlpha = isBraking ? 1 : 0.7;
+          around(
+            ctx,
+            red,
+            pose.x - cos * back - sin * side,
+            pose.y - sin * back + cos * side,
+            isBraking ? 1.7 : 1,
+          );
+        }
+        if (!isLightsOn) continue;
+        ctx.globalAlpha = 0.9;
         around(
           ctx,
-          red,
-          car.x - cos * back - sin * side,
-          car.y - sin * back + cos * side,
-          braking ? 1.7 : 1,
+          amber,
+          pose.x + cos * (back - 0.1) - sin * side,
+          pose.y + sin * (back - 0.1) + cos * side,
+          0.8,
         );
       }
-      if (!lights) continue;
-      ctx.globalAlpha = 0.9;
-      around(
-        ctx,
-        amber,
-        car.x + cos * (back - 0.1) - sin * side,
-        car.y + sin * (back - 0.1) + cos * side,
-        0.8,
-      );
-    }
+    };
 
-    // Reflectors only shine back the car's own light, more brightly when closer.
+    drawCarLights(car, lights, braking);
+    if (bot) drawCarLights(bot.pose, true, bot.braking);
+
+    // Reflectors only shine back the player car's own light, more brightly when closer.
     if (!lights) return ctx.restore();
     const reach = Math.hypot(width, height) / camera.scale;
     forNear(scenery.reflectors, camera.x, camera.y, reach, (spot) => {

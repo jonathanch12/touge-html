@@ -41,7 +41,7 @@ export default function CarScreen(props: {
 }) {
   return (
     <Screen
-      kicker="Step 01 // Chassis Select"
+      kicker="Step 02 // Chassis Select"
       title="Choose your car"
       notice={props.notice}
       maxWidth="max-w-3xl"

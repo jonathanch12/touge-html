@@ -1,7 +1,8 @@
 # Touge HTML
 
-A top-down 2D, cartoon-style time attack racing game for the browser. Drift down mountain
-passes against the clock and put your name on the online leaderboards.
+A top-down 2D, cartoon-style touge racing game for the browser. Race solo against the
+clock in **Time Trial** to climb the online leaderboards, or battle an AI rival head-to-head
+in **VS Bot** mode.
 
 **Play online:** _[live link to be added]_
 
@@ -11,14 +12,19 @@ passes against the clock and put your name on the online leaderboards.
 
 ## About the game
 
-You drive alone against the clock. Pick a car, a course, a direction and day or night, then
-set the fastest time you can. Every course has its own top 100 for each direction.
+Choose between **VS Bot** (head-to-head against an Easy, Medium or Hard AI rival with pure
+driving pace and physical collisions) and **Time Trial** (solo against the clock with online
+top 100 leaderboards for every course and direction).
 
-- **Six courses**, each playable in both directions, from a gentle lakeside loop to a pass
-  packed with sharp corners
+- **Two modes:** **VS Bot** (Easy / Medium / Hard, no rubber-banding, side-by-side starts,
+  5-second finish window) and **Time Trial** (online Top 100 leaderboards)
+- **Six courses**, each playable in both directions, with a full course layout preview on
+  the Course Select screen
 - **Five cars** with their own looks and engine sounds. They all drive the same, so the time
   is down to the driver
-- **Arcade drifting:** pull the handbrake to break the tyres loose, with smoke and skid marks
+- **Arcade drifting & telemetry:** pull the handbrake to break the tyres loose, with smoke,
+  skid marks, radar minimap and segmented Brake/Accelerate pedal telemetry bars next to the
+  speedometer
 - **Day or night**, with headlights, tail lights and roadside reflectors after dark
 - **Online leaderboards** with no account or password: just claim a name
 - **Runs in the browser** with a keyboard or, on phones and tablets, touch controls, with
@@ -28,9 +34,11 @@ set the fastest time you can. Every course has its own top 100 for each directio
 
 1. Press **START** on the home menu
 2. Enter a name (first visit only) and keep the recovery code you are shown
-3. Choose a car, then a course, direction and time of day
+3. Choose a mode (**VS Bot** or **Time Trial**), then pick a car, course, direction, time of
+   day (and bot difficulty in VS Bot)
 4. Wait for **3, 2, 1, GO** and drive to the finish
-5. See your total and section times, and your rank if the run made the top 100
+5. In **Time Trial**, see your total and section times and your rank if the run made the top
+   100; in **VS Bot**, see `WIN` / `LOSE`, your time and the bot's time (or `DNF`)
 
 ### Controls
 
@@ -196,8 +204,8 @@ The app is hosted on Vercel and its database on Aiven.
 | `db/` | Migrations and database scripts |
 
 ### Game flow
-Home, name (first visit only), car, course, loading, race, results. The leaderboard is a
-separate page at `/leaderboard`.
+Home, name (first visit only), mode (`VS Bot` or `Time Trial`), car, course (with course
+layout preview), loading, race, results. The leaderboard is a separate page at `/leaderboard`.
 
 - A run token is requested as each countdown starts, and the time is sent at the finish
 - Without a server the game stays playable. A name chosen offline is claimed when the
@@ -372,4 +380,4 @@ unlikely ones.
 
 The changelog of this project which covers recent updates and improvements can be seen in `CHANGELOG.md`.
 
-Current version: 2.0.1 (22 December 2026): Arcade menu click sound
+Current version: 2.1.0 (23 December 2026): VS Bot mode, pedal telemetry indicators & course overview map

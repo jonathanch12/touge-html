@@ -108,6 +108,51 @@ describe("touch layout", () => {
         hud.speedo.radius * 2,
         hud.speedo.radius * 2,
       ),
+      pedals: drawn(hud.pedals.x, hud.pedals.y, hud.pedals.width, hud.pedals.height),
+    };
+    const entries = Object.entries(boxes);
+    const overlaps = entries.flatMap(([a, p], i) =>
+      entries
+        .slice(i + 1)
+        .filter(
+          ([, q]) =>
+            p.x < q.x + q.w && q.x < p.x + p.w && p.y < q.y + q.h && q.y < p.y + p.h,
+        )
+        .map(([b]) => `${a} / ${b}`),
+    );
+    expect(overlaps).toEqual([]);
+    for (const [, p] of entries) {
+      expect(p.x).toBeGreaterThanOrEqual(0);
+      expect(p.y).toBeGreaterThanOrEqual(0);
+      expect(p.x + p.w).toBeLessThanOrEqual(width);
+      expect(p.y + p.h).toBeLessThanOrEqual(height);
+    }
+  });
+
+  it.each(screens)("has no overlaps in VS Bot mode at %i x %i", (width, height) => {
+    const buttons = touchButtons(width, height, true);
+    const hud = hudLayout(width, height, true, true);
+    const scale = hudScale(width, height);
+    const box = (x: number, y: number, w: number, h: number) => ({ x, y, w, h });
+    const drawn = (x: number, y: number, w: number, h: number) =>
+      box(x * scale, y * scale, w * scale, h * scale);
+
+    const boxes = {
+      ...Object.fromEntries(
+        Object.entries(buttons).map(([name, b]) => [name, box(b.x, b.y, b.size, b.size)]),
+      ),
+      details: drawn(16, 16, 250, 106),
+      times: drawn(hud.w / 2 - 115, 16, 230, 152),
+      player: drawn(hud.w - 226, 16, 210, 72),
+      bot: drawn(hud.w - 226, 96, 210, 72),
+      map: drawn(hud.map.x, hud.map.y - 48, hud.map.size, hud.map.size + 48),
+      speedo: drawn(
+        hud.speedo.x - hud.speedo.radius,
+        hud.speedo.y - hud.speedo.radius,
+        hud.speedo.radius * 2,
+        hud.speedo.radius * 2,
+      ),
+      pedals: drawn(hud.pedals.x, hud.pedals.y, hud.pedals.width, hud.pedals.height),
     };
     const entries = Object.entries(boxes);
     const overlaps = entries.flatMap(([a, p], i) =>

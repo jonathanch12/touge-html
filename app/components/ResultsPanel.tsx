@@ -1,6 +1,6 @@
 import type { BestState } from "@/lib/client/bests";
 import type { SaveStatus } from "@/lib/client/run";
-import type { Result } from "@/game/race/session";
+import type { Result, VsBotResult } from "@/game/race/session";
 import { formatTime } from "@/game/render/format";
 import { Overlay, PRIMARY, SECONDARY } from "./ui";
 
@@ -77,6 +77,61 @@ export default function ResultsPanel(props: {
           Choose a name
         </button>
       )}
+      <button className={PRIMARY} onClick={props.onRetry}>
+        Retry
+      </button>
+      <button className={SECONDARY} onClick={props.onChangeCourse}>
+        Change course
+      </button>
+      <button className={SECONDARY} onClick={props.onMainMenu}>
+        Main menu
+      </button>
+    </Overlay>
+  );
+}
+
+export function VsBotResultsPanel(props: {
+  result: VsBotResult;
+  onRetry: () => void;
+  onChangeCourse: () => void;
+  onMainMenu: () => void;
+}) {
+  const { result } = props;
+  const won = result.outcome === "win";
+
+  return (
+    <Overlay kicker="VS Bot // Complete" title={won ? "WIN" : "LOSE"}>
+      <p
+        className={`dt-skew-subtle text-center font-mono text-xs font-bold uppercase tracking-[0.22em] ${
+          won ? "text-[#FF6B00]" : "text-[#E62E2D]"
+        }`}
+      >
+        {won ? "Victory" : "Defeat"}
+      </p>
+
+      <ul className="divide-y divide-[#222428]/12 rounded-xl border border-[#222428]/12 bg-[#ECEAE4]/70 px-3.5 py-1 font-mono text-xs">
+        <li className="dt-tabular flex items-center justify-between py-2.5">
+          <span className="uppercase tracking-[0.12em] text-[#5A5F6B]">Your time</span>
+          <span
+            className={`text-base font-bold ${
+              result.playerMs === null ? "text-[#E62E2D]" : "text-[#222428]"
+            }`}
+          >
+            {result.playerMs === null ? "DNF" : formatTime(result.playerMs)}
+          </span>
+        </li>
+        <li className="dt-tabular flex items-center justify-between py-2.5">
+          <span className="uppercase tracking-[0.12em] text-[#5A5F6B]">Bot time</span>
+          <span
+            className={`text-base font-bold ${
+              result.botMs === null ? "text-[#E62E2D]" : "text-[#222428]"
+            }`}
+          >
+            {result.botMs === null ? "DNF" : formatTime(result.botMs)}
+          </span>
+        </li>
+      </ul>
+
       <button className={PRIMARY} onClick={props.onRetry}>
         Retry
       </button>

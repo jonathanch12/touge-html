@@ -54,14 +54,14 @@ const PROFILES: Record<BotDifficulty, BotProfile> = {
   },
   hard: {
     paceFactor: 0.8,
-    cornerCaution: 19,
-    minCornerSpeed: 55,
-    brakeMargin: 4.5,
-    steerGain: 3.8,
-    lookAheadBase: 8,
-    lookAheadSpeed: 0.46,
-    apexBias: 0.65,
-    driftThreshold: 0.82,
+    cornerCaution: 38, //19
+    minCornerSpeed: 60, //55
+    brakeMargin: 8, //4.5
+    steerGain: 4, //3.8
+    lookAheadBase: 12, //8
+    lookAheadSpeed: 0.6, //0.46
+    apexBias: 0.38, //0.65
+    driftThreshold: 0.99, //0.82
   },
 };
 
